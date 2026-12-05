@@ -22,8 +22,7 @@
   const ALL_CATEGORY = Object.freeze({ id: "all", icon: "grid" });
   const DINE_IN = "dine-in";
   const TAKEAWAY = "takeaway";
-  const DELIVERY = "delivery";
-  const ORDER_MODES = Object.freeze([DINE_IN, TAKEAWAY, DELIVERY]);
+  const ORDER_MODES = Object.freeze([DINE_IN, TAKEAWAY]);
   const STATUS_ORDER = Object.freeze(["Received", "Preparing", "Ready", "Served", "Paid"]);
   const TRACKING_STEPS = Object.freeze(["Received", "Preparing", "Ready", "Served"]);
   const STATUS_MESSAGES = Object.freeze({
@@ -43,12 +42,10 @@
   const MODE_LABELS = Object.freeze({
     [DINE_IN]: "Dine-in",
     [TAKEAWAY]: "Takeaway",
-    [DELIVERY]: "Home Delivery",
   });
   const MODE_PAYMENT_LABELS = Object.freeze({
     [DINE_IN]: "Pay cash at table",
     [TAKEAWAY]: "Pay cash on pickup",
-    [DELIVERY]: "Cash on delivery",
   });
   const MIN_QUANTITY = 1;
   const MAX_QUANTITY = 10;
@@ -217,7 +214,6 @@
   const ordersConfig = CONFIG.orders || {};
   const themeColors = (CONFIG.theme && CONFIG.theme.colors) || {};
   const storageConfig = CONFIG.storage || {};
-  const deliveryConfig = CONFIG.delivery || {};
   const paymentConfig = CONFIG.payment || {};
   const defaultRestaurantName =
     String(tenantRestaurant.name || (CONFIG.restaurant && CONFIG.restaurant.name) || "Restaurant").trim() ||
@@ -255,11 +251,9 @@
     ).trim(),
     paymentNote: String(paymentConfig.note || "Pay cash at table"),
   };
-  const deliveryCharge = Math.max(0, Number(deliveryConfig.charge) || 0);
   const storedPaymentNotes = {
     [DINE_IN]: String(paymentConfig.note || "Pay cash at table"),
     [TAKEAWAY]: String(paymentConfig.takeawayNote || "Pay cash on pickup"),
-    [DELIVERY]: String(paymentConfig.deliveryNote || "Cash on delivery"),
   };
 
   let restaurantName = defaultRestaurantName;
@@ -363,9 +357,9 @@
 
     if (queryValue !== null) {
       const trimmed = queryValue.trim();
-      if (/^\d{1,3}$/.test(trimmed)) {
+      if (/^\d{1,2}$/.test(trimmed)) {
         const parsed = Number.parseInt(trimmed, 10);
-        if (parsed > 0) return parsed;
+        if (parsed >= 1 && parsed <= 50) return parsed;
       }
     }
 
@@ -420,6 +414,7 @@
       }
     });
   }
+  const escapeHTML = escapeHtml;
 
   function icon(name, extraClass = "") {
     const safeName = document.getElementById(`icon-${name}`) ? name : "grid";
@@ -476,10 +471,7 @@
     if (state.mode === DINE_IN) {
       return hasTable() ? copy("modeDineNote", { table: state.table }) : copy("modeDineUnavailable");
     }
-    if (state.mode === TAKEAWAY) {
-      return copy("modeTakeawayNote");
-    }
-    return copy("modeDeliveryNote", { fee: formatMoney(deliveryCharge) });
+    return copy("modeTakeawayNote");
   }
 
   /* ------------------------------------------------------------------------
@@ -765,8 +757,13 @@
       ? legacy.map(normalizeDealRecord).filter(Boolean)
       : [];
 
+    const configDeals =
+      installedCopy && Array.isArray(CONFIG.deals) && offerDeals.length === 0 && legacyDeals.length === 0
+        ? CONFIG.deals.map(normalizeDealRecord).filter(Boolean)
+        : [];
+
     const byId = new Map();
-    legacyDeals.concat(offerDeals).forEach((deal) => byId.set(deal.id, deal));
+    configDeals.concat(legacyDeals, offerDeals).forEach((deal) => byId.set(deal.id, deal));
     deals = Array.from(byId.values()).sort(
       (first, second) => Date.parse(second.updatedAt) - Date.parse(first.updatedAt) || 0
     );
@@ -972,11 +969,10 @@
         summary.subtotal += entry.lineTotal;
         return summary;
       },
-      { count: 0, subtotal: 0, deliveryFee: 0, total: 0 }
+      { count: 0, subtotal: 0, total: 0 }
     );
 
-    totals.deliveryFee = state.mode === DELIVERY && entries.length ? deliveryCharge : 0;
-    totals.total = totals.subtotal + totals.deliveryFee;
+    totals.total = totals.subtotal;
     return totals;
   }
 
@@ -1507,13 +1503,10 @@
   }
 
   function checkoutDetailsHtml() {
-    const isDelivery = state.mode === DELIVERY;
-    const note =
-      state.mode === DINE_IN
-        ? copy("detailsForDineIn")
-        : isDelivery
-          ? copy("detailsForDelivery")
-          : copy("detailsForTakeaway");
+    const isDineInMode = state.mode === DINE_IN;
+    const note = isDineInMode
+      ? copy("detailsForDineIn")
+      : copy("detailsForTakeaway");
 
     return (
       `<div class="checkout-details">` +
@@ -1522,12 +1515,9 @@
       `<label class="checkout-field">${escapeHtml(copy("name"))}` +
       `<input type="text" data-checkout="name" autocomplete="name" value="${escapeHtml(state.customer.name)}" placeholder="${escapeHtml(copy("namePlaceholder"))}">` +
       `</label>` +
-      `<label class="checkout-field">${escapeHtml(copy("mobileNumber"))}` +
-      `<input type="tel" inputmode="tel" data-checkout="mobile" autocomplete="tel" value="${escapeHtml(state.customer.mobile)}" placeholder="${escapeHtml(copy("mobilePlaceholder"))}">` +
-      `</label>` +
-      (isDelivery
-        ? `<label class="checkout-field checkout-field--wide">${escapeHtml(copy("deliveryAddress"))}` +
-          `<input type="text" data-checkout="address" autocomplete="street-address" value="${escapeHtml(state.customer.address)}" placeholder="${escapeHtml(copy("addressPlaceholder"))}">` +
+      (isDineInMode
+        ? `<label class="checkout-field">${escapeHtml(copy("mobileNumber"))}` +
+          `<input type="tel" inputmode="tel" data-checkout="mobile" autocomplete="tel" value="${escapeHtml(state.customer.mobile)}" placeholder="${escapeHtml(copy("mobilePlaceholder"))}">` +
           `</label>`
         : "") +
       `</div>` +
@@ -1585,15 +1575,9 @@
     const pendingBill = state.mode === DINE_IN ? getPendingBillRequest(state.table) : null;
     const hasUnpaidOrders = state.mode === DINE_IN && getUnpaidOrdersForTable().length > 0;
     const showBillButton = Boolean(pendingBill) || hasUnpaidOrders;
-    const deliveryRow =
-      totals.deliveryFee > 0
-        ? `<div class="total-row"><span>${escapeHtml(copy("deliveryCharges"))}</span><span class="amount">${formatMoney(totals.deliveryFee)}</span></div>`
-        : "";
-
     return (
       `<div class="totals">` +
       `<div class="total-row"><span>${escapeHtml(copy("subtotal"))}</span><span class="amount">${formatMoney(totals.subtotal)}</span></div>` +
-      deliveryRow +
       `<div class="total-row total-row--grand"><span>${escapeHtml(copy("total"))}</span><span class="amount">${formatMoney(totals.total)}</span></div>` +
       `</div>` +
       `<p class="cash-note">${icon("cash")}<span>${escapeHtml(paymentNoteForMode())}</span></p>` +
@@ -1674,6 +1658,10 @@
     return /^03\d{9}$/.test(normalizeMobile(value));
   }
 
+  function isValidCustomerName(value) {
+    return /^[A-Za-z\s]{2,50}$/.test(String(value || "").trim());
+  }
+
   function validateCheckout() {
     const name = state.customer.name.trim();
     const mobile = state.customer.mobile.trim();
@@ -1684,21 +1672,15 @@
       return false;
     }
 
-    if (!mobile) {
-      if (state.mode !== DINE_IN) {
-        showToast(copy("mobileRequired"));
-        focusCheckoutField("mobile");
-        return false;
-      }
-    } else if (!isValidMobile(mobile)) {
-      showToast(copy("mobileInvalid"));
-      focusCheckoutField("mobile");
+    if (!isValidCustomerName(name)) {
+      showToast("Name must be 2–50 letters and spaces only.");
+      focusCheckoutField("name");
       return false;
     }
 
-    if (state.mode === DELIVERY && !state.customer.address.trim()) {
-      showToast(copy("addressRequired"));
-      focusCheckoutField("address");
+    if (state.mode === DINE_IN && mobile && !isValidMobile(mobile)) {
+      showToast(copy("mobileInvalid"));
+      focusCheckoutField("mobile");
       return false;
     }
 
@@ -1989,8 +1971,6 @@
         showToast(copy("tableMissing"));
         return;
       }
-    } else if (mode === DELIVERY) {
-      tableNumber = "Delivery";
     } else {
       tableNumber = "Takeaway";
     }
@@ -2014,8 +1994,7 @@
       mode,
       tableNumber,
       customerName: state.customer.name.trim(),
-      customerMobile: normalizeMobile(state.customer.mobile),
-      deliveryAddress: mode === DELIVERY ? state.customer.address.trim() : "",
+      customerMobile: mode === DINE_IN ? normalizeMobile(state.customer.mobile) : "",
       items: entries.map((entry) => {
         const { item, quantity, lineTotal } = entry;
 
@@ -2050,7 +2029,6 @@
         };
       }),
       subtotal: totals.subtotal,
-      deliveryFee: totals.deliveryFee,
       total: totals.total,
       currency: currency.symbol || "",
       paymentMethod: "cash",
@@ -2133,9 +2111,7 @@
     successDesc.textContent = copy(
       mode === TAKEAWAY
         ? "orderReceivedDescTakeaway"
-        : mode === DELIVERY
-          ? "orderReceivedDescDelivery"
-          : "orderReceivedDesc"
+        : "orderReceivedDesc"
     );
     successDesc.hidden = status !== "Received";
     successOrderNumber.textContent = order.orderNumber;

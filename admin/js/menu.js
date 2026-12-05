@@ -33,8 +33,12 @@
           `).join("")}
         </div>
 
-        <div style="display: flex; gap: 12px; align-items: center;">
-          <input type="text" class="form-control" style="width: 200px; padding: 7px 12px; font-size: 13px;" placeholder="Search dishes..." value="${App.escapeHtml(searchQuery)}" oninput="MenuView.setSearch(this.value)">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <input type="text" class="form-control" style="width: 180px; padding: 7px 12px; font-size: 13px;" placeholder="Search dishes..." value="${App.escapeHtml(searchQuery)}" oninput="MenuView.setSearch(this.value)">
+          <button class="btn btn-secondary btn-sm" onclick="MenuView.openCategoryModal()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>Add Category</span>
+          </button>
           <button class="btn btn-primary btn-sm" onclick="MenuView.openItemModal()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             <span>Add Dish</span>
@@ -137,6 +141,45 @@
             <div class="modal-footer">
               <button type="button" class="btn btn-secondary" onclick="MenuView.closeItemModal()">Cancel</button>
               <button type="submit" class="btn btn-primary">Save Dish</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ADD/MANAGE CATEGORY MODAL -->
+      <div id="category-modal" class="modal-overlay">
+        <div class="modal-window" style="max-width: 480px;">
+          <div class="modal-header">
+            <h3 class="modal-title">Manage Categories</h3>
+            <button class="modal-close" onclick="MenuView.closeCategoryModal()">✕</button>
+          </div>
+          <form id="category-form" onsubmit="MenuView.saveCategoryForm(event)">
+            <div class="modal-body">
+              <div class="form-group">
+                <label class="form-label" for="category-name-input">New Category Name *</label>
+                <div style="display: flex; gap: 8px;">
+                  <input class="form-control" type="text" id="category-name-input" placeholder="e.g. Soups & Salads">
+                  <button type="submit" class="btn btn-primary btn-sm" style="white-space: nowrap;">Create</button>
+                </div>
+              </div>
+
+              <div style="margin-top: 20px;">
+                <label class="form-label" style="margin-bottom: 8px;">Existing Categories (${categories.length})</label>
+                <div style="max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px;">
+                  ${categories.map((c) => `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 7px 12px; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
+                      <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-weight: 600; font-size: 13px;">${App.escapeHtml(c.label)}</span>
+                        <code style="font-size: 10px; color: var(--text-dim); background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px;">${App.escapeHtml(c.id)}</code>
+                      </div>
+                      <button type="button" class="btn btn-danger btn-xs" onclick="MenuView.deleteCategory('${c.id}')" title="Delete category">✕</button>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="MenuView.closeCategoryModal()">Done</button>
             </div>
           </form>
         </div>
@@ -264,12 +307,55 @@
     }
   }
 
+  function openCategoryModal() {
+    const modal = document.getElementById("category-modal");
+    if (modal) {
+      modal.classList.add("active");
+      const input = document.getElementById("category-name-input");
+      if (input) setTimeout(() => input.focus(), 50);
+    }
+  }
+
+  function closeCategoryModal() {
+    const modal = document.getElementById("category-modal");
+    if (modal) modal.classList.remove("active");
+  }
+
+  function saveCategoryForm(event) {
+    if (event) event.preventDefault();
+    const input = document.getElementById("category-name-input");
+    const name = input ? input.value.trim() : "";
+    if (!name) {
+      App.showToast("Please enter a category name", "error");
+      return;
+    }
+    const added = DB.addCategory(name);
+    if (added) {
+      App.showToast(`Category "${added.label}" added successfully`, "success");
+      render();
+      openCategoryModal();
+    }
+  }
+
+  function deleteCategory(id) {
+    if (confirm(`Are you sure you want to remove category "${id}"?`)) {
+      DB.deleteCategory(id);
+      App.showToast("Category removed", "info");
+      render();
+      openCategoryModal();
+    }
+  }
+
   window.MenuView = {
     render,
     setCategory,
     setSearch,
     openItemModal,
     closeItemModal,
+    openCategoryModal,
+    closeCategoryModal,
+    saveCategoryForm,
+    deleteCategory,
     checkNewCategory,
     saveItemForm,
     toggleActive,

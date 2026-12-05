@@ -1,0 +1,24 @@
+{
+  "name": "Restaurant Admin Portal",
+  "short_name": "Admin Portal",
+  "description": "QR Menu Admin Management Portal — Live Orders, Kitchen, Menu and Operations",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09090B",
+  "theme_color": "#FF5A00",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

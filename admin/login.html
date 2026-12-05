@@ -8,7 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261205a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
   <style>
     body {
       min-height: 100vh;
@@ -173,38 +176,123 @@
     </form>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
   <script src="js/firebase-config.js"></script>
-  <script src="js/db.js"></script>
-  <script src="js/auth.js"></script>
+  <script src="js/db.js?v=20261205c"></script>
+  <script src="js/auth.js?v=20261205c"></script>
   <script>
-    // Auto-redirect if already logged in
+    let lockoutTimerId = 0;
+
+    function formatCountdown(ms) {
+      const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+      const mins = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+      const secs = String(totalSeconds % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    function applyLockoutUI(remainingMs) {
+      const errorBox = document.getElementById("login-error");
+      const errorMsg = document.getElementById("error-message");
+      const submitBtn = document.querySelector("#login-form button[type='submit']");
+
+      if (lockoutTimerId) {
+        clearInterval(lockoutTimerId);
+        lockoutTimerId = 0;
+      }
+
+      const endAt = Date.now() + remainingMs;
+      const tick = () => {
+        const left = endAt - Date.now();
+        if (left <= 0) {
+          clearInterval(lockoutTimerId);
+          lockoutTimerId = 0;
+          if (submitBtn) submitBtn.disabled = false;
+          if (errorBox) errorBox.style.display = "none";
+          return;
+        }
+        if (submitBtn) submitBtn.disabled = true;
+        if (errorMsg) {
+          errorMsg.textContent = `Too many failed attempts. Login locked for ${formatCountdown(left)}`;
+        }
+        if (errorBox) errorBox.style.display = "flex";
+      };
+
+      tick();
+      lockoutTimerId = setInterval(tick, 1000);
+    }
+
+    // Auto-redirect if already logged in, or show active lockout timer
     document.addEventListener("DOMContentLoaded", () => {
       const session = Auth.getSession();
       if (session && session.role) {
         window.location.replace("index.html");
+        return;
+      }
+      if (typeof Auth.getLockoutState === "function") {
+        const lock = Auth.getLockoutState();
+        if (lock.locked) {
+          applyLockoutUI(lock.remainingMs);
+        }
       }
     });
 
-    function handleLoginSubmit(event) {
+    async function handleLoginSubmit(event) {
       event.preventDefault();
+      if (typeof Auth.getLockoutState === "function") {
+        const lock = Auth.getLockoutState();
+        if (lock.locked) {
+          applyLockoutUI(lock.remainingMs);
+          return;
+        }
+      }
+
       const usernameInput = document.getElementById("username").value.trim();
       const passwordInput = document.getElementById("password").value;
       const remember = document.getElementById("remember-me").checked;
       const errorBox = document.getElementById("login-error");
       const errorMsg = document.getElementById("error-message");
+      const submitBtn = event.target.querySelector('button[type="submit"]');
 
-      const result = Auth.login(usernameInput, passwordInput, remember);
-      if (result.success) {
-        errorBox.style.display = "none";
-        if (result.role === "superadmin") {
-          window.location.replace("index.html#super-admin");
-        } else {
-          window.location.replace("index.html#dashboard");
-        }
-      } else {
-        errorMsg.textContent = result.message || "Wrong username or password";
-        errorBox.style.display = "flex";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.dataset.origText = submitBtn.innerHTML;
+        submitBtn.textContent = "Signing in...";
       }
+
+      try {
+        const result = await Auth.login(usernameInput, passwordInput, remember);
+        if (result.success) {
+          errorBox.style.display = "none";
+          if (result.role === "superadmin") {
+            window.location.replace("index.html#super-admin");
+          } else {
+            window.location.replace("index.html#dashboard");
+          }
+        } else if (result.locked) {
+          applyLockoutUI(result.remainingMs || 300000);
+        } else {
+          errorMsg.textContent = result.message || "Wrong username or password";
+          errorBox.style.display = "flex";
+        }
+      } catch (err) {
+        errorMsg.textContent = "Login verification failed. Please try again.";
+        errorBox.style.display = "flex";
+      } finally {
+        const stillLocked = typeof Auth.getLockoutState === "function" && Auth.getLockoutState().locked;
+        if (submitBtn) {
+          if (submitBtn.dataset.origText) {
+            submitBtn.innerHTML = submitBtn.dataset.origText;
+          }
+          submitBtn.disabled = stillLocked;
+        }
+      }
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
     }
   </script>
 </body>

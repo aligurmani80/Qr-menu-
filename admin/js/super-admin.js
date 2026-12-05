@@ -12,8 +12,9 @@
     selectedCity: "All",
     selectedPlan: "All",
     selectedStatus: "All",
-    activeModal: null, // "add" | "edit" | "detail" | "password" | "plan" | "remove"
-    selectedRestaurantId: null
+    activeModal: null, // "add" | "edit" | "detail" | "password" | "plan" | "remove" | "super-creds"
+    selectedRestaurantId: null,
+    supabaseSynced: false
   };
 
   // Helper to format days remaining
@@ -44,6 +45,13 @@
         </div>
       `;
       return;
+    }
+
+    if (!state.supabaseSynced && typeof DB.syncRestaurantsFromSupabase === "function") {
+      state.supabaseSynced = true;
+      DB.syncRestaurantsFromSupabase().then((synced) => {
+        if (Array.isArray(synced)) render();
+      }).catch(() => {});
     }
 
     const allRestaurants = DB.getRestaurants();
@@ -105,7 +113,15 @@
           <p style="font-size: 13px; color: var(--text-dim);">Central command for all onboarded restaurants, licenses, subscription plans, and credentials.</p>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-secondary" onclick="SuperAdminView.openSuperCredsModal()" title="Update Super Admin username or password" style="display: flex; align-items: center; gap: 8px; font-weight: 600; padding: 10px 16px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Change Own Credentials</span>
+          </button>
+
           <button class="btn btn-secondary" onclick="SuperAdminView.promptClearOrders()" title="Clear test orders / reset demo data after confirmation" style="display: flex; align-items: center; gap: 8px; font-weight: 600; padding: 10px 16px;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="3 6 5 6 21 6"></polyline>
@@ -125,7 +141,7 @@
       </div>
 
       <!-- TOP 4 BIG STAT CARDS (REAL DATA ONLY, ZERO IF NONE) -->
-      <div class="hero-stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-bottom: 28px;">
+      <div class="hero-stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 28px;">
         <!-- CARD 1: TOTAL RESTAURANTS RUNNING -->
         <div class="hero-stat-card card-orders">
           <div class="hero-stat-glow"></div>
@@ -654,7 +670,7 @@
     else if (plan === "Premium") feeInput.value = 5000;
   }
 
-  function submitAddRestaurant(event) {
+  async function submitAddRestaurant(event) {
     event.preventDefault();
     const errorBox = document.getElementById("add-rest-error");
     if (errorBox) errorBox.style.display = "none";
@@ -677,6 +693,9 @@
     const expiryDate = document.getElementById("add-expiry-date").value;
 
     try {
+      const adminPasswordHash = adminPassword && typeof Auth.sha256Hex === "function"
+        ? await Auth.sha256Hex(adminPassword)
+        : "";
       const created = DB.addRestaurant({
         restaurantName,
         ownerName,
@@ -688,6 +707,7 @@
         tableCount,
         adminUsername,
         adminPassword,
+        adminPasswordHash,
         confirmPassword,
         plan,
         monthlyFee,
@@ -876,7 +896,7 @@
     else if (plan === "Premium") feeInput.value = 5000;
   }
 
-  function submitEditRestaurant(event, id) {
+  async function submitEditRestaurant(event, id) {
     event.preventDefault();
     const errorBox = document.getElementById("edit-rest-error");
     if (errorBox) errorBox.style.display = "none";
@@ -915,7 +935,16 @@
     };
 
     if (newPassword) {
-      patch.adminPassword = newPassword;
+      if (newPassword.length < 8) {
+        if (errorBox) {
+          errorBox.textContent = "Admin Password must be at least 8 characters.";
+          errorBox.style.display = "block";
+        }
+        return;
+      }
+      patch.adminPasswordHash = typeof Auth.sha256Hex === "function"
+        ? await Auth.sha256Hex(newPassword)
+        : "";
     }
 
     try {
@@ -1115,7 +1144,7 @@
     `;
   }
 
-  function submitQuickPassword(event, id) {
+  async function submitQuickPassword(event, id) {
     event.preventDefault();
     const p1 = document.getElementById("quick-new-pass").value;
     const p2 = document.getElementById("quick-confirm-pass").value;
@@ -1138,8 +1167,11 @@
     }
 
     try {
-      DB.updateRestaurant(id, { adminPassword: p1 });
-      App.showToast("Admin password updated successfully!", "success");
+      const adminPasswordHash = typeof Auth.sha256Hex === "function"
+        ? await Auth.sha256Hex(p1)
+        : "";
+      DB.updateRestaurant(id, { adminPasswordHash });
+      App.showToast("Admin password updated successfully (SHA-256)!", "success");
       closeModal();
       render();
     } catch (err) {
@@ -1341,6 +1373,92 @@
     App.showToast("Plan settings saved", "success");
   }
 
+  function openSuperCredsModal() {
+    const session = Auth.getSession() || {};
+    const container = document.getElementById("super-admin-modal-container");
+    if (!container) return;
+    state.activeModal = "super-creds";
+
+    container.innerHTML = `
+      <div class="super-modal-backdrop" onclick="if(event.target === this) SuperAdminView.closeModal()">
+        <div class="super-modal-content" style="max-width: 460px;">
+          <div class="super-modal-header">
+            <div>
+              <span class="badge" style="background: rgba(255,90,0,0.15); color: #FF5A00; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin-bottom: 6px; display: inline-block;">SUPABASE AUTH</span>
+              <h3 style="font-size: 16px; font-weight: 800; color: #FFF; margin: 0;">Change Super Admin Credentials</h3>
+            </div>
+            <button class="modal-close-btn" onclick="SuperAdminView.closeModal()" aria-label="Close">✕</button>
+          </div>
+          <form id="super-creds-form" onsubmit="SuperAdminView.submitSuperCredsChange(event)" style="padding: 0 24px 24px;">
+            <div id="super-creds-error" class="error-alert" style="display: none; margin-bottom: 14px;"></div>
+            <div class="form-group" style="margin-bottom: 14px;">
+              <label class="form-label" for="sa-current-password">Current Password *</label>
+              <input class="form-control" type="password" id="sa-current-password" placeholder="Enter current password" required>
+            </div>
+            <div class="form-group" style="margin-bottom: 14px;">
+              <label class="form-label" for="sa-new-username">New Username</label>
+              <input class="form-control" type="text" id="sa-new-username" value="${App.escapeHtml(session.username || "")}" placeholder="Enter username" required>
+            </div>
+            <div class="form-group" style="margin-bottom: 14px;">
+              <label class="form-label" for="sa-new-password">New Password (min 8 chars, optional if keeping current)</label>
+              <input class="form-control" type="password" id="sa-new-password" placeholder="Leave blank to keep current password" minlength="8">
+            </div>
+            <div class="form-group" style="margin-bottom: 20px;">
+              <label class="form-label" for="sa-confirm-password">Confirm New Password</label>
+              <input class="form-control" type="password" id="sa-confirm-password" placeholder="Re-enter new password" minlength="8">
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="SuperAdminView.closeModal()">Cancel</button>
+              <button type="submit" id="sa-creds-submit" class="btn btn-primary btn-sm">Update Credentials</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  async function submitSuperCredsChange(event) {
+    event.preventDefault();
+    const errBox = document.getElementById("super-creds-error");
+    const submitBtn = document.getElementById("sa-creds-submit");
+    const currentPassword = document.getElementById("sa-current-password").value;
+    const newUsername = document.getElementById("sa-new-username").value.trim();
+    const newPassword = document.getElementById("sa-new-password").value;
+    const confirmPassword = document.getElementById("sa-confirm-password").value;
+
+    const showErr = (msg) => {
+      if (errBox) {
+        errBox.textContent = msg;
+        errBox.style.display = "flex";
+      }
+    };
+
+    if (!currentPassword) return showErr("Current password is required.");
+    if (!newUsername) return showErr("Username cannot be empty.");
+    if (newPassword && newPassword.length < 8) return showErr("New password must be at least 8 characters.");
+    if (newPassword !== confirmPassword) return showErr("New passwords do not match.");
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Updating...";
+    }
+
+    try {
+      await Auth.updateSuperAdminCredentials(currentPassword, newUsername, newPassword);
+      closeModal();
+      App.showToast("Super Admin credentials updated in Supabase.", "success");
+      const nameEl = document.getElementById("sidebar-user-name");
+      if (nameEl) nameEl.textContent = newUsername;
+    } catch (err) {
+      showErr(err && err.message ? err.message : "Failed to update credentials.");
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Update Credentials";
+      }
+    }
+  }
+
   function promptClearOrders() {
     const confirmation = prompt("⚠️ CONFIRMATION REQUIRED:\nType 'CLEAR' to delete all orders and reset profit to 0:");
     if (confirmation === "CLEAR") {
@@ -1377,6 +1495,8 @@
     confirmRemove,
     saveAdminCreds,
     savePlanSettings,
+    openSuperCredsModal,
+    submitSuperCredsChange,
     promptClearOrders,
     clearAllOrders: () => DB.clearAllOrders()
   };

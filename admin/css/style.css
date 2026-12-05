@@ -262,6 +262,8 @@ button {
 /* Main Content Area */
 .app-main {
   flex: 1;
+  min-width: 0;
+  width: 100%;
   margin-left: var(--sidebar-w);
   display: flex;
   flex-direction: column;
@@ -351,6 +353,8 @@ button {
 .app-view {
   padding: 28px;
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
   display: none;
 }
 
@@ -893,7 +897,9 @@ button {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
   box-shadow: var(--shadow-sm);
 }
 

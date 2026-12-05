@@ -99,10 +99,82 @@
     return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   }
 
+  const STAFF_ROLE_KEY = "qrMenu.v2.activeStaffRole";
+  const STAFF_ROLE_PERMISSIONS = Object.freeze({
+    Manager: null,
+    "Kitchen Chef": ["kitchen", "orders"],
+    Waiter: ["orders", "tables"],
+    Cashier: ["orders", "dashboard"]
+  });
+
+  function getActiveStaffRole() {
+    try {
+      const r = sessionStorage.getItem(STAFF_ROLE_KEY) || "Manager";
+      return Object.prototype.hasOwnProperty.call(STAFF_ROLE_PERMISSIONS, r) ? r : "Manager";
+    } catch {
+      return "Manager";
+    }
+  }
+
+  function isPageAllowedForRole(pageId, role = getActiveStaffRole()) {
+    if (Auth.isSuperAdmin()) return pageId === "super-admin";
+    if (pageId === "super-admin") return false;
+    const allowed = STAFF_ROLE_PERMISSIONS[role];
+    if (!allowed) return true;
+    return allowed.includes(pageId);
+  }
+
+  function getDefaultPageForRole(role = getActiveStaffRole()) {
+    const allowed = STAFF_ROLE_PERMISSIONS[role];
+    return Array.isArray(allowed) && allowed.length ? allowed[0] : "dashboard";
+  }
+
+  function applyStaffRoleRestrictions() {
+    if (Auth.isSuperAdmin()) return;
+    const role = getActiveStaffRole();
+    document.querySelectorAll("#restaurant-admin-nav .nav-item[data-page]").forEach((item) => {
+      const page = item.dataset.page;
+      item.style.display = isPageAllowedForRole(page, role) ? "flex" : "none";
+    });
+    const userRoleEl = document.getElementById("sidebar-user-role");
+    if (userRoleEl) {
+      userRoleEl.textContent = role === "Manager" ? "Restaurant Admin (Manager)" : `Staff · ${role}`;
+    }
+  }
+
+  function setActiveStaffRole(role) {
+    const nextRole = Object.prototype.hasOwnProperty.call(STAFF_ROLE_PERMISSIONS, role) ? role : "Manager";
+    try {
+      sessionStorage.setItem(STAFF_ROLE_KEY, nextRole);
+    } catch {}
+    applyStaffRoleRestrictions();
+    showToast(`Active role switched to ${nextRole}`, "info");
+    if (!isPageAllowedForRole(state.activePage, nextRole)) {
+      navigate(getDefaultPageForRole(nextRole));
+    } else if (state.activePage === "staff" && window.StaffView) {
+      window.StaffView.render();
+    }
+  }
+
   // Page Routing
   function navigate(pageId) {
+    const session = Auth.requireAuth();
+    if (!session) return;
+    if (typeof Auth.touchSession === "function") Auth.touchSession();
+
     if (pageId === "super-admin" && !Auth.isSuperAdmin()) {
-      navigate("dashboard");
+      showToast("Access Denied: Super Admin privileges required.", "error");
+      if (window.location.hash === "#super-admin") {
+        window.location.hash = "dashboard";
+      }
+      navigate(getDefaultPageForRole());
+      return;
+    }
+
+    if (!Auth.isSuperAdmin() && !isPageAllowedForRole(pageId)) {
+      const role = getActiveStaffRole();
+      showToast(`Access Restricted for ${role}`, "error");
+      navigate(getDefaultPageForRole(role));
       return;
     }
 
@@ -280,9 +352,11 @@
 
     // Sound toggle button
     if (soundToggle) {
+      soundToggle.innerHTML = state.soundEnabled ? "<span>🔔 Sound On</span>" : "<span>🔇 Sound Off</span>";
       soundToggle.addEventListener("click", () => {
         state.soundEnabled = !state.soundEnabled;
-        soundToggle.style.opacity = state.soundEnabled ? "1" : "0.4";
+        soundToggle.innerHTML = state.soundEnabled ? "<span>🔔 Sound On</span>" : "<span>🔇 Sound Off</span>";
+        soundToggle.style.opacity = state.soundEnabled ? "1" : "0.7";
         showToast(state.soundEnabled ? "Audio chime enabled" : "Audio chime muted", "info");
         if (state.soundEnabled) playChime();
       });
@@ -345,9 +419,14 @@
       window.location.hash = "super-admin";
       navigate("super-admin");
     } else {
+      if (typeof DB.startOrdersSupabaseSync === "function") {
+        DB.startOrdersSupabaseSync();
+      }
+      applyStaffRoleRestrictions();
       updatePendingBadge();
       const initialHash = (window.location.hash || "").replace("#", "");
-      navigate((initialHash && initialHash !== "super-admin") ? initialHash : "dashboard");
+      const targetPage = (initialHash && initialHash !== "super-admin") ? initialHash : getDefaultPageForRole();
+      navigate(isPageAllowedForRole(targetPage) ? targetPage : getDefaultPageForRole());
     }
 
     // Periodic live state refresh (every 10 seconds)
@@ -379,6 +458,8 @@
     formatMoney,
     formatTimeAgo,
     escapeHtml,
-    updatePendingBadge
+    updatePendingBadge,
+    getActiveStaffRole,
+    setActiveStaffRole
   };
 })();

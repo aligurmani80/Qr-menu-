@@ -8,7 +8,7 @@
 
 "use strict";
 
-const CACHE_NAME = "qr-menu-shell-20261115d";
+const CACHE_NAME = "qr-menu-shell-20261205b";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -29,10 +29,11 @@ const CORE_ASSETS = [
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./admin/login.html",
-  "./admin/super-login.html",
-  "./admin/super.html",
-  "./admin/css/admin.css",
-  "./admin/js/admin.js",
+  "./admin/index.html",
+  "./admin/css/style.css",
+  "./admin/js/app.js",
+  "./admin/js/auth.js",
+  "./admin/js/db.js",
 ];
 
 self.addEventListener("install", (event) => {
@@ -63,7 +64,10 @@ self.addEventListener("activate", (event) => {
 });
 
 function isNetworkFirst(url, request) {
-  return request.mode === "navigate" || url.pathname.endsWith("/config.js");
+  return (
+    request.mode === "navigate" ||
+    /\.(html|js|css)(\?.*)?$/i.test(url.pathname)
+  );
 }
 
 self.addEventListener("fetch", (event) => {

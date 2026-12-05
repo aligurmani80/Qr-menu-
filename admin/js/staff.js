@@ -10,6 +10,7 @@
     if (!container) return;
 
     const staffList = DB.getStaff();
+    const activeRole = typeof App.getActiveStaffRole === "function" ? App.getActiveStaffRole() : "Manager";
 
     container.innerHTML = `
       <div class="menu-toolbar">
@@ -18,10 +19,21 @@
           <p style="font-size: 12px; color: var(--text-dim);">Manage team members, roles, contact numbers, and POS passcodes.</p>
         </div>
 
-        <button class="btn btn-primary btn-sm" onclick="StaffView.openAddModal()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          <span>Add Staff Member</span>
-        </button>
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <label style="font-size: 12px; color: var(--text-dim); display: flex; align-items: center; gap: 8px;">
+            <span>Active Role:</span>
+            <select id="active-staff-role-select" class="form-control" style="width: auto; padding: 6px 10px; font-size: 12px;" onchange="App.setActiveStaffRole(this.value)">
+              <option value="Manager" ${activeRole === "Manager" ? "selected" : ""}>Manager (Full Admin)</option>
+              <option value="Kitchen Chef" ${activeRole === "Kitchen Chef" ? "selected" : ""}>Kitchen Chef (Kitchen & Orders)</option>
+              <option value="Waiter" ${activeRole === "Waiter" ? "selected" : ""}>Waiter (Orders & Tables)</option>
+              <option value="Cashier" ${activeRole === "Cashier" ? "selected" : ""}>Cashier (Orders & Dashboard)</option>
+            </select>
+          </label>
+          <button class="btn btn-primary btn-sm" onclick="StaffView.openAddModal()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>Add Staff Member</span>
+          </button>
+        </div>
       </div>
 
       <div class="table-wrap">

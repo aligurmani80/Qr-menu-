@@ -46,7 +46,7 @@ const RESTAURANT_CONFIG = {
     // The password must be at least 8 characters.
     credentials: {
       username: "admin",
-      password: "admin1234",
+      password: "",
     },
     sessionKey: "qrMenu.v2.adminSession",
   },
@@ -55,8 +55,8 @@ const RESTAURANT_CONFIG = {
   // and manage the copy, plan, fee and restaurant admin credentials.
   // SAMPLE credentials only — replace before handing a copy to a client.
   superAdmin: {
-    username: "superadmin",
-    password: "admin@123",
+    username: "",
+    password: "",
     sessionKey: "qrMenu.v2.superAdminSession",
   },
 
@@ -64,10 +64,10 @@ const RESTAURANT_CONFIG = {
   plan: {
     // One of: Basic (Rs. 2,000) | Standard (Rs. 3,500) | Premium (Rs. 5,000)
     name: "Standard",
-    startDate: "2026-11-01",
-    expiryDate: "2026-12-01",
+    startDate: "2026-12-01",
+    expiryDate: "2027-01-05",
     // "Paid" or "Unpaid"
-    feeStatus: "Unpaid",
+    feeStatus: "Paid",
   },
 
   planPrices: {
@@ -111,9 +111,6 @@ const RESTAURANT_CONFIG = {
 
   // Order here is the order used in the category pills and full menu.
   categories: [
-    { id: "trending", label: "Trending", icon: "flame" },
-    { id: "signature", label: "Signature", icon: "star" },
-    { id: "deals", label: "Deals", icon: "tag" },
     { id: "pizza", label: "Pizza", icon: "pizza" },
     { id: "burger", label: "Burger", icon: "burger" },
     { id: "pasta", label: "Pasta", icon: "pasta" },
@@ -121,6 +118,9 @@ const RESTAURANT_CONFIG = {
     { id: "desi", label: "Desi", icon: "pot" },
     { id: "fast-food", label: "Fast Food", icon: "burger" },
     { id: "drinks", label: "Drinks", icon: "cup" },
+    { id: "signature", label: "Signature", icon: "star" },
+    { id: "deals", label: "Deals", icon: "tag" },
+    { id: "trending", label: "Trending", icon: "flame" },
   ],
 
   // SAMPLE menu with SAMPLE prices. Replace every item, photo and price with
@@ -235,12 +235,6 @@ const RESTAURANT_CONFIG = {
   payment: {
     note: "Pay cash at table",
     takeawayNote: "Pay cash on pickup",
-    deliveryNote: "Cash on delivery",
-  },
-
-  delivery: {
-    // SAMPLE delivery charge in PKR. Change this value per copy.
-    charge: 150,
   },
 
   orders: {
@@ -251,7 +245,21 @@ const RESTAURANT_CONFIG = {
   },
 
   offers: [],
-  deals: [],
+  deals: [
+    {
+      id: "sample-combo-deal",
+      type: "deal",
+      name: "Pizza & Zinger Combo",
+      description: "SAMPLE deal — Chicken Tikka Pizza, Zinger Burger & Cold Drink",
+      items: [
+        { id: "chicken-tikka-pizza", name: "Chicken Tikka Pizza", price: 850, quantity: 1 },
+        { id: "zinger-burger", name: "Zinger Burger", price: 480, quantity: 1 },
+        { id: "cold-drink", name: "Cold Drink", price: 120, quantity: 1 },
+      ],
+      dealPrice: 1150,
+      active: true,
+    },
+  ],
 
   theme: {
     colors: {
@@ -289,11 +297,9 @@ const COPY = {
   orderMode: "Order mode",
   modeDineIn: "Dine-in",
   modeTakeaway: "Takeaway",
-  modeDelivery: "Home Delivery",
   modeDineNote: "Table {table} · locked from QR",
   modeDineUnavailable: "Scan your table QR code to order dine-in.",
   modeTakeawayNote: "Collect from counter · Cash on pickup",
-  modeDeliveryNote: "Delivered to your address · {fee} delivery charge",
   all: "All",
   popularItems: "Popular Items",
   searchResults: "Search results",
@@ -322,7 +328,6 @@ const COPY = {
   cartSummary: "Cart summary",
   closeCart: "Close cart",
   subtotal: "Subtotal",
-  deliveryCharges: "Delivery charges",
   total: "Total",
   each: "each",
   remove: "Remove",
@@ -334,17 +339,13 @@ const COPY = {
   yourDetails: "Your details",
   name: "Name",
   mobileNumber: "Mobile number",
-  deliveryAddress: "Delivery address",
   namePlaceholder: "Your name",
   mobilePlaceholder: "03xx-xxxxxxx",
-  addressPlaceholder: "House, street, area, city",
   nameRequired: "Enter your name before placing the order.",
   detailsForDineIn: "Your name is required. Mobile number is optional for dine-in.",
-  detailsForTakeaway: "Name and mobile number are required for takeaway.",
-  detailsForDelivery: "Name, mobile number and address are required for delivery.",
+  detailsForTakeaway: "Your name is required for takeaway.",
   mobileRequired: "Enter your mobile number in 03xx-xxxxxxx format.",
   mobileInvalid: "Enter a valid 11-digit mobile number starting with 03.",
-  addressRequired: "Add your delivery address before placing this order.",
   callWaiter: "Call Waiter",
   waiterCalled: "Waiter called",
   requestBill: "Request Bill",
@@ -370,7 +371,6 @@ const COPY = {
   orderReceived: "Order received",
   orderReceivedDesc: "The kitchen has your order. Pay cash at your table when it arrives.",
   orderReceivedDescTakeaway: "The kitchen has your order. Pay cash when you collect it from the counter.",
-  orderReceivedDescDelivery: "The kitchen has your order. Pay cash when your order is delivered.",
   trackingDesc: "Updates automatically every 10 seconds.",
   liveStatus: "Live status",
   statusReceived: "Received",
@@ -385,7 +385,6 @@ const COPY = {
   backToMenu: "Back to menu",
   payCashAtTable: "Pay cash at table",
   payCashPickup: "Pay cash on pickup",
-  payCashDelivery: "Cash on delivery",
   pricesIn: "Prices in",
   openHours: "Open {hours}",
   trackOrder: "Track order",

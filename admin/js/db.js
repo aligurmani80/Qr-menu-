@@ -157,7 +157,10 @@
   function getOrders(rid) {
     const targetId = resolveContextRestaurantId(rid);
     if (targetId) {
-      const list = readJson(`qrMenu.v2.orders_${targetId}`, []);
+      let list = readJson(`qrMenu.v2.r.${targetId}.orders`);
+      if (!Array.isArray(list)) {
+        list = readJson(`qrMenu.v2.orders_${targetId}`, []);
+      }
       return Array.isArray(list) ? list.filter((item) => item && typeof item === "object") : [];
     }
     const list = readJson(STORAGE_KEYS.orders, []);
@@ -167,35 +170,15 @@
   function saveOrders(orders, rid) {
     const targetId = resolveContextRestaurantId(rid);
     if (targetId) {
+      writeJson(`qrMenu.v2.r.${targetId}.orders`, orders);
       writeJson(`qrMenu.v2.orders_${targetId}`, orders);
       broadcast("orders", orders);
       return orders;
     }
     writeJson(STORAGE_KEYS.orders, orders);
     broadcast("orders", orders);
-    fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(orders)
-    }).catch(() => {});
     return orders;
   }
-
-  // Background server sync listener (for multi-device phone / tablet sync)
-  setInterval(() => {
-    fetch("/api/orders")
-      .then((r) => r.json())
-      .then((serverOrders) => {
-        if (Array.isArray(serverOrders) && serverOrders.length) {
-          const local = getOrders();
-          if (JSON.stringify(local) !== JSON.stringify(serverOrders)) {
-            writeJson(STORAGE_KEYS.orders, serverOrders);
-            broadcast("orders", serverOrders);
-          }
-        }
-      })
-      .catch(() => {});
-  }, 1500);
 
   function getOrderById(orderNumber) {
     return getOrders().find((o) => String(o.orderNumber) === String(orderNumber)) || null;
@@ -227,6 +210,7 @@
         order.paidAt = new Date().toISOString();
       }
       saveOrders(orders);
+      updateOrderStatusInSupabase(orderNumber, newStatus);
       return order;
     }
     return null;
@@ -249,7 +233,10 @@
   function getTables(rid) {
     const targetId = resolveContextRestaurantId(rid);
     if (targetId) {
-      const stored = readJson(`qrMenu.v2.tables_${targetId}`, []);
+      let stored = readJson(`qrMenu.v2.r.${targetId}.tables`);
+      if (!Array.isArray(stored)) {
+        stored = readJson(`qrMenu.v2.tables_${targetId}`, []);
+      }
       return Array.isArray(stored) ? stored.sort((a, b) => Number(a.number) - Number(b.number)) : [];
     }
     let tables = readJson(STORAGE_KEYS.tables);
@@ -275,6 +262,7 @@
   function saveTables(tables, rid) {
     const targetId = resolveContextRestaurantId(rid);
     if (targetId) {
+      writeJson(`qrMenu.v2.r.${targetId}.tables`, tables);
       writeJson(`qrMenu.v2.tables_${targetId}`, tables);
       broadcast("tables", tables);
       return tables;
@@ -324,13 +312,20 @@
   function getCategories(rid) {
     const targetId = resolveContextRestaurantId(rid);
     if (targetId) {
-      const stored = readJson(`qrMenu.v2.categories_${targetId}`, []);
+      let stored = readJson(`qrMenu.v2.r.${targetId}.categories`);
+      if (!Array.isArray(stored)) {
+        stored = readJson(`qrMenu.v2.categories_${targetId}`);
+      }
       return Array.isArray(stored) ? stored : [];
     }
-    const stored = readJson("qrMenu.v2.customCategories", []);
+    const stored = readJson("qrMenu.v2.categories");
+    if (Array.isArray(stored) && stored.length) {
+      return stored;
+    }
+    const custom = readJson("qrMenu.v2.customCategories", []);
     const combined = [...DEFAULT_CATEGORIES];
-    if (Array.isArray(stored)) {
-      stored.forEach((cat) => {
+    if (Array.isArray(custom)) {
+      custom.forEach((cat) => {
         if (cat && cat.id && !combined.some((c) => c.id === cat.id)) {
           combined.push(cat);
         }
@@ -339,22 +334,62 @@
     return combined;
   }
 
-  function addCategory(categoryName) {
+  function addCategory(categoryName, rid) {
     const name = String(categoryName || "").trim();
     if (!name) return null;
     const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const targetId = resolveContextRestaurantId(rid);
+
+    if (targetId) {
+      let list = getCategories(targetId);
+      if (!list.some((c) => c.id === id)) {
+        list.push({ id, label: name, icon: "tag" });
+        writeJson(`qrMenu.v2.r.${targetId}.categories`, list);
+        writeJson(`qrMenu.v2.categories_${targetId}`, list);
+      }
+      broadcast("categories", list);
+      return { id, label: name };
+    }
+
     const custom = readJson("qrMenu.v2.customCategories", []);
     if (!custom.some((c) => c.id === id)) {
       custom.push({ id, label: name, icon: "tag" });
       writeJson("qrMenu.v2.customCategories", custom);
     }
+    const all = getCategories();
+    writeJson("qrMenu.v2.categories", all);
+    broadcast("categories", all);
     return { id, label: name };
+  }
+
+  function deleteCategory(categoryId, rid) {
+    const id = String(categoryId || "").trim();
+    if (!id) return false;
+    const targetId = resolveContextRestaurantId(rid);
+
+    if (targetId) {
+      let list = getCategories(targetId).filter((c) => c.id !== id);
+      writeJson(`qrMenu.v2.r.${targetId}.categories`, list);
+      writeJson(`qrMenu.v2.categories_${targetId}`, list);
+      broadcast("categories", list);
+      return true;
+    }
+
+    let custom = readJson("qrMenu.v2.customCategories", []).filter((c) => c.id !== id);
+    writeJson("qrMenu.v2.customCategories", custom);
+    let all = getCategories().filter((c) => c.id !== id);
+    writeJson("qrMenu.v2.categories", all);
+    broadcast("categories", all);
+    return true;
   }
 
   function getMenuItems(rid) {
     const targetId = resolveContextRestaurantId(rid);
     if (targetId) {
-      const stored = readJson(`qrMenu.v2.menu_${targetId}`, []);
+      let stored = readJson(`qrMenu.v2.r.${targetId}.menu`);
+      if (!Array.isArray(stored)) {
+        stored = readJson(`qrMenu.v2.menu_${targetId}`);
+      }
       return Array.isArray(stored) ? stored : [];
     }
     const stored = readJson(STORAGE_KEYS.menu);
@@ -448,6 +483,7 @@
   function saveMenuItems(items, rid) {
     const targetId = resolveContextRestaurantId(rid);
     if (targetId) {
+      writeJson(`qrMenu.v2.r.${targetId}.menu`, items);
       writeJson(`qrMenu.v2.menu_${targetId}`, items);
       broadcast("menu", items);
       return items;
@@ -754,7 +790,9 @@
     } else if (isUsernameTaken(adminUsername)) {
       errors.push(`Admin Username '${adminUsername}' is already taken. Please choose another.`);
     }
-    if (!adminPassword || adminPassword.length < 8) {
+    if (!adminPassword && !data.adminPasswordHash) {
+      errors.push("Admin Password is required");
+    } else if (adminPassword && adminPassword.length < 8) {
       errors.push("Admin Password must be at least 8 characters");
     }
     if (confirmPassword && adminPassword !== confirmPassword) {
@@ -796,7 +834,7 @@
       logo: (data.logo && data.logo.trim()) ? data.logo.trim() : "assets/logo.svg",
       tableCount,
       adminUsername,
-      adminPassword,
+      adminPasswordHash: data.adminPasswordHash || "",
       plan,
       monthlyFee,
       feeStatus: data.feeStatus === "Unpaid" ? "Unpaid" : "Paid",
@@ -828,6 +866,7 @@
     const restaurants = getRestaurants();
     restaurants.unshift(newRest);
     saveRestaurants(restaurants);
+    upsertRestaurantToSupabase(newRest);
 
     return newRest;
   }
@@ -845,13 +884,14 @@
       patch.adminUsername = u;
     }
 
-    if (patch.adminPassword !== undefined && patch.adminPassword !== "") {
+    if (patch.adminPasswordHash !== undefined && patch.adminPasswordHash !== "") {
+      // already hashed
+    } else if (patch.adminPassword !== undefined && patch.adminPassword !== "") {
       if (patch.adminPassword.length < 8) {
         throw new Error("Admin Password must be at least 8 characters");
       }
-    } else {
-      delete patch.adminPassword;
     }
+    delete patch.adminPassword;
 
     if (patch.whatsapp && !isValidPakistaniMobile(patch.whatsapp)) {
       throw new Error("WhatsApp must be a valid Pakistani mobile number (e.g. 0300-1234567)");
@@ -892,6 +932,7 @@
     }
 
     saveRestaurants(restaurants);
+    upsertRestaurantToSupabase(restaurants[idx]);
     return restaurants[idx];
   }
 
@@ -902,6 +943,7 @@
 
     const next = restaurants.filter((r) => r.id !== id);
     saveRestaurants(next);
+    deleteRestaurantFromSupabase(id);
 
     try {
       if (typeof localStorage !== "undefined") {
@@ -1076,6 +1118,250 @@
     };
   }
 
+  // ========================================================================
+  // SUPABASE ORDERS SYNC (RESTAURANT ADMIN & KITCHEN)
+  // ========================================================================
+  function getSupabaseOrderScope(explicitId) {
+    return resolveContextRestaurantId(explicitId) || "restaurant";
+  }
+
+  function mapSupabaseOrderToAdmin(row) {
+    const tableNo = row.table_no != null && Number(row.table_no) > 0 ? Number(row.table_no) : null;
+    return {
+      orderNumber: row.order_id,
+      restaurantId: row.restaurant_id || "restaurant",
+      tableNumber: tableNo != null ? tableNo : (row.order_type === "takeaway" ? "Takeaway" : 1),
+      mode: row.order_type || (tableNo != null ? "dine-in" : "takeaway"),
+      customerName: row.customer_name || "Walk-in Guest",
+      customerMobile: row.customer_mobile || "",
+      items: Array.isArray(row.items) ? row.items : [],
+      total: Number(row.total_amount) || 0,
+      status: row.status || "Received",
+      time: row.created_at || new Date().toISOString(),
+      createdAt: row.created_at || new Date().toISOString()
+    };
+  }
+
+  async function syncOrdersFromSupabase(explicitId) {
+    if (typeof supabaseClient === "undefined" || !supabaseClient) return getOrders();
+    const scope = getSupabaseOrderScope(explicitId);
+    try {
+      const { data, error } = await supabaseClient
+        .from("orders")
+        .select("*")
+        .eq("restaurant_id", scope)
+        .order("created_at", { ascending: false });
+
+      if (error || !Array.isArray(data)) {
+        return getOrders();
+      }
+
+      const mapped = data.map(mapSupabaseOrderToAdmin);
+      const local = getOrders();
+      if (JSON.stringify(local) !== JSON.stringify(mapped)) {
+        saveOrders(mapped, explicitId);
+      }
+      return mapped;
+    } catch {
+      return getOrders();
+    }
+  }
+
+  async function updateOrderStatusInSupabase(orderNumber, newStatus, explicitId) {
+    if (typeof supabaseClient === "undefined" || !supabaseClient) return false;
+    const scope = getSupabaseOrderScope(explicitId);
+    try {
+      const { data, error } = await supabaseClient.rpc("admin_update_order_status", {
+        p_order_id: String(orderNumber),
+        p_restaurant_id: scope,
+        p_new_status: String(newStatus)
+      });
+
+      if (!error && data === true) return true;
+
+      // Fallback if admin_update_order_status RPC hasn't been applied yet
+      const { error: updErr } = await supabaseClient
+        .from("orders")
+        .update({ status: newStatus })
+        .eq("order_id", String(orderNumber))
+        .eq("restaurant_id", scope);
+
+      return !updErr;
+    } catch {
+      return false;
+    }
+  }
+
+  let ordersRealtimeStarted = false;
+  function startOrdersSupabaseSync() {
+    if (ordersRealtimeStarted || typeof supabaseClient === "undefined" || !supabaseClient) return;
+    ordersRealtimeStarted = true;
+    syncOrdersFromSupabase();
+
+    try {
+      supabaseClient
+        .channel("admin-orders-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (payload) => {
+          const row = (payload && (payload.new || payload.old)) || {};
+          if (String(row.restaurant_id || "") !== getSupabaseOrderScope()) return;
+          syncOrdersFromSupabase();
+        })
+        .subscribe();
+    } catch {
+      // ignore realtime fallback; 5s polling handles it
+    }
+
+    setInterval(() => {
+      syncOrdersFromSupabase();
+    }, 5000);
+  }
+
+  // ========================================================================
+  // SUPABASE RESTAURANTS SYNC (SUPER ADMIN)
+  // ========================================================================
+  const SUPABASE_RESTAURANTS_MISSING_KEY = "qrMenu.v2.supabaseRestaurantsMissing";
+
+  function isSupabaseRestaurantsAvailable() {
+    if (typeof supabaseClient === "undefined" || !supabaseClient) return false;
+    try {
+      return sessionStorage.getItem(SUPABASE_RESTAURANTS_MISSING_KEY) !== "1";
+    } catch {
+      return true;
+    }
+  }
+
+  function isMissingRestaurantsTableError(error) {
+    if (!error) return false;
+    const code = String(error.code || "");
+    const msg = String(error.message || "").toLowerCase();
+    return code === "PGRST205" || code === "42P01" || msg.includes("could not find the table") || msg.includes("does not exist");
+  }
+
+  function mapRestaurantToSupabaseRow(r, passwordHash = "") {
+    return {
+      id: r.id,
+      restaurant_name: r.restaurantName || "",
+      owner_name: r.ownerName || "",
+      phone: r.phone || "",
+      whatsapp: r.whatsapp || "",
+      city: r.city || "",
+      address: r.address || "",
+      table_count: Number(r.tableCount) || 12,
+      plan: r.plan || "Standard",
+      monthly_fee: Number(r.monthlyFee) || 0,
+      fee_status: r.feeStatus || "Unpaid",
+      start_date: r.startDate || "",
+      expiry_date: r.expiryDate || "",
+      status: r.status || "Active",
+      disabled: Boolean(r.disabled),
+      admin_username: r.adminUsername || "",
+      admin_password_hash: passwordHash || r.adminPasswordHash || "",
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  function mapSupabaseRowToRestaurant(row) {
+    return {
+      id: row.id,
+      restaurantName: row.restaurant_name || "",
+      ownerName: row.owner_name || "",
+      phone: row.phone || "",
+      whatsapp: row.whatsapp || "",
+      city: row.city || "",
+      address: row.address || "",
+      tableCount: Number(row.table_count) || 12,
+      plan: row.plan || "Standard",
+      monthlyFee: Number(row.monthly_fee) || 0,
+      feeStatus: row.fee_status || "Unpaid",
+      startDate: row.start_date || "",
+      expiryDate: row.expiry_date || "",
+      status: row.status || "Active",
+      disabled: Boolean(row.disabled),
+      adminUsername: row.admin_username || "",
+      adminPasswordHash: row.admin_password_hash || "",
+      createdAt: row.created_at || new Date().toISOString(),
+      updatedAt: row.updated_at || new Date().toISOString()
+    };
+  }
+
+  async function syncRestaurantsFromSupabase() {
+    if (!isSupabaseRestaurantsAvailable()) return getRestaurants();
+    try {
+      const { data, error } = await supabaseClient
+        .from("restaurants")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        if (isMissingRestaurantsTableError(error)) {
+          try { sessionStorage.setItem(SUPABASE_RESTAURANTS_MISSING_KEY, "1"); } catch {}
+        }
+        return getRestaurants();
+      }
+
+      if (Array.isArray(data)) {
+        const localById = new Map(getRestaurants().map((r) => [r.id, r]));
+        const merged = data.map((row) => {
+          const mapped = mapSupabaseRowToRestaurant(row);
+          const localMatch = localById.get(mapped.id);
+          if (localMatch && localMatch.adminPassword && !mapped.adminPassword) {
+            mapped.adminPassword = localMatch.adminPassword;
+          }
+          return mapped;
+        });
+        saveRestaurants(merged);
+        return merged;
+      }
+    } catch {
+      // keep localStorage state
+    }
+    return getRestaurants();
+  }
+
+  async function upsertRestaurantToSupabase(restaurant) {
+    if (!restaurant || !isSupabaseRestaurantsAvailable()) return false;
+    try {
+      let hash = restaurant.adminPasswordHash || "";
+      if (!hash && restaurant.adminPassword && typeof Auth !== "undefined" && typeof Auth.sha256Hex === "function") {
+        hash = await Auth.sha256Hex(restaurant.adminPassword);
+      }
+      const row = mapRestaurantToSupabaseRow(restaurant, hash);
+      const { error } = await supabaseClient
+        .from("restaurants")
+        .upsert([row], { onConflict: "id" });
+
+      if (error) {
+        if (isMissingRestaurantsTableError(error)) {
+          try { sessionStorage.setItem(SUPABASE_RESTAURANTS_MISSING_KEY, "1"); } catch {}
+        }
+        return false;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function deleteRestaurantFromSupabase(id) {
+    if (!id || !isSupabaseRestaurantsAvailable()) return false;
+    try {
+      const { error } = await supabaseClient
+        .from("restaurants")
+        .delete()
+        .eq("id", id);
+
+      if (error) {
+        if (isMissingRestaurantsTableError(error)) {
+          try { sessionStorage.setItem(SUPABASE_RESTAURANTS_MISSING_KEY, "1"); } catch {}
+        }
+        return false;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   window.DB = {
     STORAGE_KEYS,
     getOrders,
@@ -1085,12 +1371,16 @@
     updateOrderStatus,
     deleteOrder,
     clearAllOrders,
+    syncOrdersFromSupabase,
+    updateOrderStatusInSupabase,
+    startOrdersSupabaseSync,
     getTables,
     saveTables,
     addTable,
     deleteTable,
     getCategories,
     addCategory,
+    deleteCategory,
     getMenuItems,
     saveMenuItems,
     addMenuItem,
@@ -1116,6 +1406,10 @@
     deleteRestaurant,
     toggleRestaurantStatus,
     getSuperAdminStats,
+    syncRestaurantsFromSupabase,
+    upsertRestaurantToSupabase,
+    deleteRestaurantFromSupabase,
+    isSupabaseRestaurantsAvailable,
     isValidPakistaniMobile,
     isUsernameTaken,
     getTodayStats,

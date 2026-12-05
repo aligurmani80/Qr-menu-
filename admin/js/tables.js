@@ -8,17 +8,6 @@
 
   let detectedNetworkHost = "";
 
-  // Query network IP for mobile device QR compatibility
-  fetch("/api/ip")
-    .then((r) => r.json())
-    .then((info) => {
-      if (info && info.ip && info.ip !== "localhost") {
-        detectedNetworkHost = `http://${info.ip}:${info.port || 5000}`;
-        if (window.TablesView) window.TablesView.render();
-      }
-    })
-    .catch(() => {});
-
   function getBaseCustomerMenuUrl() {
     // If settings have a custom customer menu domain, use it; otherwise compute
     const settings = DB.getSettings();
