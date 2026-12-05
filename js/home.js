@@ -67,7 +67,30 @@
     reveals.forEach((el) => el.classList.add("is-visible"));
   }
 
-  // 5. Dynamic Footer Year
+  // 5. Subtle Hero Parallax (respects prefers-reduced-motion)
+  const heroBg = document.querySelector(".ks-hero-bg");
+  const prefersReducedMotion =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (heroBg && !prefersReducedMotion) {
+    let ticking = false;
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          const offset = Math.min(window.scrollY * 0.16, 72);
+          heroBg.style.setProperty("--ks-hero-parallax", `${offset}px`);
+          ticking = false;
+        });
+      },
+      { passive: true }
+    );
+  }
+
+  // 6. Dynamic Footer Year
   const yearEl = document.getElementById("ks-year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 })();

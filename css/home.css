@@ -4,21 +4,21 @@
    ========================================================================== */
 
 :root {
-  --ks-black: #070907;
-  --ks-dark: #0e130e;
-  --ks-dark-card: #141b14;
+  --ks-black: #060806;
+  --ks-dark: #0d110d;
+  --ks-dark-card: #131913;
   --ks-white: #ffffff;
-  --ks-offwhite: #f7f8f6;
+  --ks-offwhite: #f8f9f7;
   --ks-surface: #f1f4ef;
   --ks-lime: #84e818;
   --ks-lime-hover: #96f330;
-  --ks-lime-deep: #62bd09;
+  --ks-lime-deep: #5fb808;
   --ks-lime-glow: rgba(132, 232, 24, 0.28);
   --ks-lime-soft: rgba(132, 232, 24, 0.12);
-  --ks-ink: #111511;
-  --ks-muted: #5a635a;
-  --ks-line: #e3e7e0;
-  --ks-dark-line: rgba(255, 255, 255, 0.12);
+  --ks-ink: #0f130f;
+  --ks-muted: #555f55;
+  --ks-line: rgba(15, 19, 15, 0.09);
+  --ks-dark-line: rgba(255, 255, 255, 0.11);
   --ks-font: "Plus Jakarta Sans", "Manrope", system-ui, -apple-system, sans-serif;
   --ks-radius-sm: 10px;
   --ks-radius-md: 16px;
@@ -190,7 +190,7 @@ h1, h2, h3, h4, p {
 .ks-header {
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 200;
   background: rgba(7, 9, 7, 0.86);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -308,18 +308,39 @@ h1, h2, h3, h4, p {
   position: relative;
   background: var(--ks-black);
   color: var(--ks-white);
-  padding: 56px 0 96px;
+  padding: 68px 0 112px;
   overflow: hidden;
 }
 
 .ks-hero-bg {
   position: absolute;
-  inset: 0;
+  inset: -4% 0;
   background:
-    linear-gradient(95deg, rgba(7, 9, 7, 0.96) 0%, rgba(7, 9, 7, 0.86) 44%, rgba(7, 9, 7, 0.45) 100%),
-    linear-gradient(180deg, rgba(7, 9, 7, 0.4) 0%, rgba(7, 9, 7, 0.92) 100%),
+    linear-gradient(100deg, rgba(6, 8, 6, 0.97) 0%, rgba(6, 8, 6, 0.88) 46%, rgba(6, 8, 6, 0.42) 100%),
+    linear-gradient(180deg, rgba(6, 8, 6, 0.35) 0%, rgba(6, 8, 6, 0.95) 100%),
     url("../assets/home-hero-bg.jpg") center/cover no-repeat;
+  transform: translate3d(0, var(--ks-hero-parallax, 0px), 0) scale(1.04);
+  will-change: transform;
   z-index: 0;
+}
+
+@keyframes ksFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ks-hero-grid > div:first-child {
+  animation: ksFadeUp 0.7s var(--ks-ease) both;
+}
+
+.ks-hero-visual {
+  animation: ksFadeUp 0.85s var(--ks-ease) 0.1s both;
 }
 
 .ks-hero-glow {
@@ -636,14 +657,15 @@ h1, h2, h3, h4, p {
 }
 
 .ks-feature-strip {
-  background: var(--ks-white);
-  border: 1px solid var(--ks-line);
-  border-radius: 20px;
-  box-shadow: var(--ks-shadow-md);
-  padding: 18px 16px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(15, 19, 15, 0.08);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(6, 8, 6, 0.12), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+  padding: 20px 18px;
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .ks-strip-item {
@@ -992,31 +1014,51 @@ h1, h2, h3, h4, p {
   gap: 18px;
 }
 
+.ks-why-photo-wrap {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 22px 50px rgba(6, 8, 6, 0.16);
+}
+
+.ks-why-photo-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 45%, rgba(6, 8, 6, 0.45) 100%);
+  pointer-events: none;
+}
+
 .ks-why-photo {
   width: 100%;
-  height: 190px;
-  border-radius: 20px;
+  height: 220px;
   object-fit: cover;
-  box-shadow: var(--ks-shadow-md);
+  transition: transform 0.55s var(--ks-ease);
+}
+
+.ks-why-photo-wrap:hover .ks-why-photo {
+  transform: scale(1.04);
 }
 
 .ks-why-cards {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  gap: 18px;
 }
 
 .ks-why-card {
   background: var(--ks-offwhite);
-  border: 1px solid var(--ks-line);
-  border-radius: 18px;
-  padding: 24px 20px;
-  transition: transform 0.22s var(--ks-ease), border-color 0.22s ease;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  padding: 26px 22px;
+  transition: transform 0.28s var(--ks-ease), border-color 0.28s ease, background-color 0.28s ease, box-shadow 0.28s ease;
 }
 
 .ks-why-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--ks-lime);
+  transform: translateY(-4px);
+  background: var(--ks-white);
+  border-color: rgba(132, 232, 24, 0.55);
+  box-shadow: 0 16px 36px rgba(6, 8, 6, 0.08);
 }
 
 .ks-why-icon {
@@ -1368,6 +1410,29 @@ h1, h2, h3, h4, p {
   transform: translateY(0);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ks-hero-grid > div:first-child,
+  .ks-hero-visual {
+    animation: none;
+  }
+  .ks-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .ks-btn,
+  .ks-step-card,
+  .ks-why-card,
+  .ks-why-photo,
+  .ks-wa-float,
+  .ks-footer-contact-item {
+    transition: none;
+  }
+}
+
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
@@ -1593,7 +1658,7 @@ h1, h2, h3, h4, p {
 
 @media (max-width: 560px) {
   .ks-footer {
-    padding-bottom: 104px;
+    padding-bottom: 132px;
   }
   .ks-wa-float {
     right: 14px;
