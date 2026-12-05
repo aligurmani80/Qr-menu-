@@ -8,20 +8,26 @@
 
 "use strict";
 
-const CACHE_NAME = "qr-menu-shell-20261205e";
+const CACHE_NAME = "qr-menu-shell-20261206b";
 const CORE_ASSETS = [
   "./",
   "./index.html",
+  "./menu.html",
   "./landing.html",
   "./config.js",
   "./manifest.json",
   "./css/style.css",
+  "./css/home.css",
   "./css/landing.css",
   "./js/tenant.js",
   "./js/super-credentials.js",
   "./js/main.js",
+  "./js/home.js",
   "./js/landing.js",
   "./js/pwa.js",
+  "./assets/home-hero-bg.jpg",
+  "./assets/home-chef-cta.jpg",
+  "./assets/logo.jpg",
   "./assets/logo.svg",
   "./assets/favicon.ico",
   "./assets/favicon.png",
@@ -96,6 +102,9 @@ self.addEventListener("fetch", (event) => {
         .catch(() =>
           caches.match(request, { ignoreSearch: true }).then((cached) => {
             if (cached) return cached;
+            if (url.searchParams.has("r") || url.searchParams.has("table") || url.pathname.endsWith("/menu.html")) {
+              return caches.match("./menu.html");
+            }
             return caches.match("./index.html");
           })
         )

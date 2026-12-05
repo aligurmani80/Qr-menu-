@@ -15,17 +15,17 @@
       return settings.customerUrl.trim();
     }
     if (detectedNetworkHost) {
-      return `${detectedNetworkHost}/index.html`;
+      return `${detectedNetworkHost}/menu.html`;
     }
     const origin = window.location.origin;
     if (origin && origin !== "null" && origin.startsWith("http")) {
       try {
-        return new URL("../index.html", window.location.href).href;
+        return new URL("../menu.html", window.location.href).href;
       } catch (e) {
-        return `${origin}/resturant/index.html`;
+        return `${origin}/resturant/menu.html`;
       }
     }
-    return "http://localhost/resturant/index.html";
+    return "http://localhost/resturant/menu.html";
   }
 
   function getTableUrl(tableNumber) {
