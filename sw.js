@@ -8,7 +8,7 @@
 
 "use strict";
 
-const CACHE_NAME = "qr-menu-shell-20261205b";
+const CACHE_NAME = "qr-menu-shell-20261205d";
 const CORE_ASSETS = [
   "./",
   "./index.html",

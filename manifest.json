@@ -1,7 +1,7 @@
 {
-  "name": "Karahi House",
-  "short_name": "Karahi House",
-  "description": "Browse the Karahi House menu, place your order and track it live.",
+  "name": "KhanaScan",
+  "short_name": "KhanaScan",
+  "description": "Browse the KhanaScan menu, place your order and track it live.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

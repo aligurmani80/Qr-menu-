@@ -31,7 +31,27 @@
       });
     }
 
+    const waiterCalls = typeof DB.getWaiterCalls === "function" ? DB.getWaiterCalls() : [];
+    const billRequests = typeof DB.getBillRequests === "function" ? DB.getBillRequests() : [];
+    const serviceAlertsHtml = (waiterCalls.length || billRequests.length) ? `
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+        ${waiterCalls.map((c) => `
+          <div style="display: flex; align-items: center; gap: 10px; background: rgba(255, 90, 0, 0.14); border: 1px solid rgba(255, 90, 0, 0.4); border-radius: 10px; padding: 8px 14px;">
+            <span style="font-weight: 800; color: #FF5A00;">🔔 Waiter Call — Table ${App.escapeHtml(String(c.tableNumber || 1))}</span>
+            <button class="btn btn-secondary btn-xs" onclick="DB.resolveWaiterCall(${Number(c.tableNumber) || 1}); OrdersView.render();">Done</button>
+          </div>
+        `).join("")}
+        ${billRequests.map((b) => `
+          <div style="display: flex; align-items: center; gap: 10px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 10px; padding: 8px 14px;">
+            <span style="font-weight: 800; color: #34D399;">🧾 Bill Request — Table ${App.escapeHtml(String(b.tableNumber || 1))}</span>
+            <button class="btn btn-secondary btn-xs" onclick="DB.resolveBillRequest(${Number(b.tableNumber) || 1}); OrdersView.render();">Done</button>
+          </div>
+        `).join("")}
+      </div>
+    ` : "";
+
     container.innerHTML = `
+      ${serviceAlertsHtml}
       <div class="menu-toolbar">
         <div class="category-pills">
           <button class="cat-pill ${activeFilter === 'all' ? 'active' : ''}" onclick="OrdersView.setFilter('all')">All Orders</button>

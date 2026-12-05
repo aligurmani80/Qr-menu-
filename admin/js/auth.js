@@ -162,6 +162,7 @@
   function persistSession(session, isSuper, remember) {
     const activeKey = isSuper ? SUPER_SESSION_KEY : ADMIN_SESSION_KEY;
     const inactiveKey = isSuper ? ADMIN_SESSION_KEY : SUPER_SESSION_KEY;
+    sessionStorage.removeItem("qrMenu.v2.activeStaffRole");
     sessionStorage.setItem(CURRENT_SESSION_KEY, JSON.stringify(session));
     sessionStorage.setItem(activeKey, "1");
     sessionStorage.removeItem(inactiveKey);

@@ -1,7 +1,7 @@
 {
-  "name": "Restaurant Admin Portal",
-  "short_name": "Admin Portal",
-  "description": "QR Menu Admin Management Portal — Live Orders, Kitchen, Menu and Operations",
+  "name": "KhanaScan Admin",
+  "short_name": "KhanaScan",
+  "description": "KhanaScan Admin Management Portal — Live Orders, Kitchen, Menu and Operations",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

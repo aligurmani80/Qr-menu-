@@ -1184,8 +1184,8 @@
     if (!guestReviews || !reviewsList) return;
 
     const entries = readFeedback()
-      .filter((entry) => String(entry.status) === "Approved" && entry.visible === true)
-      .map((entry) => ({ ...entry, stars: Math.round(Number(entry.stars)) }))
+      .filter((entry) => entry.approved === true || (String(entry.status) === "Approved" && entry.visible === true))
+      .map((entry) => ({ ...entry, stars: Math.round(Number(entry.stars || entry.rating)) }))
       .filter((entry) => entry.stars >= 1 && entry.stars <= 5)
       .sort((first, second) => new Date(second.time).getTime() - new Date(first.time).getTime())
       .slice(0, 6);
@@ -2280,6 +2280,9 @@
     setBackgroundInert(true);
     syncServiceState();
     updateActiveOrderStrip();
+    if (state.trackingOrderNumber) {
+      syncTrackedOrderFromSupabase(state.trackingOrderNumber);
+    }
 
     window.setTimeout(() => {
       if (state.successOpen) {
@@ -2618,10 +2621,43 @@
      Live refresh
      ------------------------------------------------------------------------ */
 
+  async function syncTrackedOrderFromSupabase(orderNumber) {
+    if (!orderNumber || typeof supabaseClient === "undefined" || !supabaseClient) return;
+    try {
+      const { data, error } = await supabaseClient
+        .from("orders")
+        .select("order_id, status")
+        .eq("order_id", String(orderNumber))
+        .eq("restaurant_id", restaurantId)
+        .maybeSingle();
+
+      if (error || !data || !data.status) return;
+      const orders = readOrders();
+      const target = orders.find((o) => String(o.orderNumber) === String(orderNumber));
+      if (target && target.status !== data.status) {
+        target.status = data.status;
+        writeOrders(orders);
+        updateActiveOrderStrip();
+        if (state.successOpen && state.trackingOrderNumber === orderNumber) {
+          const placedAt = new Date(target.time);
+          renderTracking(target, Number.isNaN(placedAt.getTime()) ? null : placedAt);
+        }
+      }
+    } catch {
+      // keep local state
+    }
+  }
+
   function refreshLiveState() {
     refreshDealAvailability();
     syncServiceState();
     updateActiveOrderStrip();
+
+    const activeOrder = findActiveTrackedOrder();
+    const trackedNum = state.trackingOrderNumber || (activeOrder && activeOrder.orderNumber);
+    if (trackedNum) {
+      syncTrackedOrderFromSupabase(trackedNum);
+    }
 
     if (state.successOpen) {
       refreshTrackingView();

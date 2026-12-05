@@ -390,6 +390,7 @@
       if (state.activePage === "dashboard" && window.Dashboard) window.Dashboard.render();
       if (state.activePage === "orders" && window.OrdersView) window.OrdersView.render();
       if (state.activePage === "kitchen" && window.KitchenView) window.KitchenView.render();
+      if (state.activePage === "tables" && window.TablesView) window.TablesView.render();
       if (state.activePage === "reports" && window.ReportsView) window.ReportsView.render();
     });
 

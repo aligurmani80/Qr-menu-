@@ -167,27 +167,35 @@
   function normalizeRecord(raw) {
     if (!isPlainObject(raw)) return null;
 
-    const id = slugify(raw.id || raw.name);
-    const name = String(raw.name || "").trim();
+    const id = slugify(raw.id || raw.name || raw.restaurantName);
+    const name = String(raw.name || raw.restaurantName || "").trim();
     if (!id || !name || id === RESTAURANT_ID) return null;
 
     const admin = isPlainObject(raw.admin) ? raw.admin : {};
+    const planSource = isPlainObject(raw.plan)
+      ? raw.plan
+      : {
+          name: raw.plan,
+          feeStatus: raw.feeStatus,
+          startDate: raw.startDate,
+          expiryDate: raw.expiryDate,
+        };
     return {
       id,
       name,
       ownerName: String(raw.ownerName || "").trim(),
       phone: String(raw.phone || "").trim(),
-      whatsappNumber: String(raw.whatsappNumber || "").trim(),
+      whatsappNumber: String(raw.whatsappNumber || raw.whatsapp || "").trim(),
       city: String(raw.city || "").trim(),
       address: String(raw.address || "").trim(),
       logo: String(raw.logo || "").trim(),
       tableCount: clampTableCount(raw.tableCount),
-      plan: normalizePlan(raw.plan),
+      plan: normalizePlan(planSource),
       admin: {
-        username: String(admin.username || "").trim(),
-        password: String(admin.password || ""),
+        username: String(admin.username || raw.adminUsername || "").trim(),
+        password: "",
       },
-      disabled: raw.disabled === true,
+      disabled: raw.disabled === true || raw.status === "Disabled",
       seqBase: normalizeSeqBase(raw.seqBase),
       createdAt: String(raw.createdAt || ""),
     };

@@ -43,15 +43,15 @@
     whatsapp: "0300-1234567",
     city: "Lahore",
     address: "Gulberg III, Lahore",
-    logo: "assets/logo.svg",
+    logo: "assets/logo.jpg",
     tableCount: 12,
     openingTiming: "12:00 pm – 11:00 pm",
     paymentNote: "Pay cash at table",
     currency: "Rs.",
     plan: "Standard",
     feeStatus: "Paid",
-    startDate: "2026-11-01",
-    expiryDate: "2026-12-01",
+    startDate: "2026-12-01",
+    expiryDate: "2027-01-05",
     disabled: false
   };
 
@@ -143,7 +143,7 @@
                          (typeof localStorage !== "undefined" && localStorage.getItem("qrMenu.v2.activePortalSession"));
       if (sessionRaw) {
         const sess = JSON.parse(sessionRaw);
-        if (sess && sess.restaurantId && sess.restaurantId !== "default") {
+        if (sess && sess.restaurantId && sess.restaurantId !== "default" && sess.restaurantId !== "restaurant") {
           return sess.restaurantId;
         }
       }
@@ -530,14 +530,29 @@
   }
 
   /* ------------------------------------------------------------------------
-     OFFERS & DEALS BUILDER
+     OFFERS & DEALS BUILDER (SCOPED PER RESTAURANT)
      ------------------------------------------------------------------------ */
-  function getDeals() {
+  function getDeals(rid) {
+    const targetId = resolveContextRestaurantId(rid);
+    if (targetId) {
+      let stored = readJson(`qrMenu.v2.r.${targetId}.deals`);
+      if (!Array.isArray(stored)) {
+        stored = readJson(`qrMenu.v2.r.${targetId}.offers`, []);
+      }
+      return Array.isArray(stored) ? stored : [];
+    }
     const stored = readJson(STORAGE_KEYS.deals, []);
     return Array.isArray(stored) ? stored : [];
   }
 
-  function saveDeals(deals) {
+  function saveDeals(deals, rid) {
+    const targetId = resolveContextRestaurantId(rid);
+    if (targetId) {
+      writeJson(`qrMenu.v2.r.${targetId}.deals`, deals);
+      writeJson(`qrMenu.v2.r.${targetId}.offers`, deals);
+      broadcast("deals", deals);
+      return deals;
+    }
     writeJson(STORAGE_KEYS.deals, deals);
     broadcast("deals", deals);
     return deals;
@@ -568,14 +583,25 @@
   }
 
   /* ------------------------------------------------------------------------
-     FEEDBACK REPOSITORY (1-5 STARS, ADMIN APPROVE/REJECT)
+     FEEDBACK REPOSITORY (1-5 STARS, SCOPED PER RESTAURANT)
      ------------------------------------------------------------------------ */
-  function getFeedback() {
+  function getFeedback(rid) {
+    const targetId = resolveContextRestaurantId(rid);
+    if (targetId) {
+      const list = readJson(`qrMenu.v2.r.${targetId}.feedback`, []);
+      return Array.isArray(list) ? list : [];
+    }
     const list = readJson(STORAGE_KEYS.feedback, []);
     return Array.isArray(list) ? list : [];
   }
 
-  function saveFeedback(feedbackList) {
+  function saveFeedback(feedbackList, rid) {
+    const targetId = resolveContextRestaurantId(rid);
+    if (targetId) {
+      writeJson(`qrMenu.v2.r.${targetId}.feedback`, feedbackList);
+      broadcast("feedback", feedbackList);
+      return feedbackList;
+    }
     writeJson(STORAGE_KEYS.feedback, feedbackList);
     broadcast("feedback", feedbackList);
     return feedbackList;
@@ -586,6 +612,8 @@
     const item = list.find((f) => String(f.id) === String(feedbackId));
     if (item) {
       item.approved = approved;
+      item.status = approved === true ? "Approved" : approved === false ? "Rejected" : "Pending";
+      item.visible = approved === true;
       saveFeedback(list);
       return item;
     }
@@ -599,24 +627,69 @@
   }
 
   /* ------------------------------------------------------------------------
-     STAFF REPOSITORY
+     STAFF REPOSITORY (SCOPED PER RESTAURANT)
      ------------------------------------------------------------------------ */
-  function getStaff() {
-    const list = readJson(STORAGE_KEYS.staff, []);
+  function getStaff(rid) {
+    const targetId = resolveContextRestaurantId(rid);
+    const key = targetId ? `qrMenu.v2.r.${targetId}.staff` : STORAGE_KEYS.staff;
+    const list = readJson(key, []);
     if (!Array.isArray(list) || !list.length) {
       return [
-        { id: "staff-1", name: "Manager Ali", role: "Manager", phone: "0300-1112233", pin: "1234", active: true },
-        { id: "staff-2", name: "Chef Usman", role: "Kitchen Chef", phone: "0300-4445566", pin: "2233", active: true },
-        { id: "staff-3", name: "Waiter Hamza", role: "Waiter", phone: "0300-7778899", pin: "3344", active: true }
+        { id: "staff-1", name: "Manager Ali", role: "Manager", phone: "0300-1112233", pin: "••••", active: true },
+        { id: "staff-2", name: "Chef Usman", role: "Kitchen Chef", phone: "0300-4445566", pin: "••••", active: true },
+        { id: "staff-3", name: "Waiter Hamza", role: "Waiter", phone: "0300-7778899", pin: "••••", active: true }
       ];
     }
     return list;
   }
 
-  function saveStaff(staffList) {
-    writeJson(STORAGE_KEYS.staff, staffList);
+  function saveStaff(staffList, rid) {
+    const targetId = resolveContextRestaurantId(rid);
+    const key = targetId ? `qrMenu.v2.r.${targetId}.staff` : STORAGE_KEYS.staff;
+    writeJson(key, staffList);
     broadcast("staff", staffList);
     return staffList;
+  }
+
+  /* ------------------------------------------------------------------------
+     WAITER CALLS & BILL REQUESTS (SCOPED PER RESTAURANT)
+     ------------------------------------------------------------------------ */
+  function getWaiterCalls(rid) {
+    const targetId = resolveContextRestaurantId(rid);
+    const key = targetId ? `qrMenu.v2.r.${targetId}.waiterCalls` : "qrMenu.v2.waiterCalls";
+    const list = readJson(key, []);
+    return Array.isArray(list) ? list.filter((c) => c && c.status !== "resolved") : [];
+  }
+
+  function resolveWaiterCall(tableNumber, rid) {
+    const targetId = resolveContextRestaurantId(rid);
+    const key = targetId ? `qrMenu.v2.r.${targetId}.waiterCalls` : "qrMenu.v2.waiterCalls";
+    const list = readJson(key, []);
+    const next = Array.isArray(list)
+      ? list.map((c) => (Number(c.tableNumber) === Number(tableNumber) ? { ...c, status: "resolved" } : c))
+      : [];
+    writeJson(key, next);
+    broadcast("orders", getOrders(rid));
+    return next;
+  }
+
+  function getBillRequests(rid) {
+    const targetId = resolveContextRestaurantId(rid);
+    const key = targetId ? `qrMenu.v2.r.${targetId}.billRequests` : "qrMenu.v2.billRequests";
+    const list = readJson(key, []);
+    return Array.isArray(list) ? list.filter((b) => b && b.status !== "resolved" && b.status !== "paid") : [];
+  }
+
+  function resolveBillRequest(tableNumber, rid) {
+    const targetId = resolveContextRestaurantId(rid);
+    const key = targetId ? `qrMenu.v2.r.${targetId}.billRequests` : "qrMenu.v2.billRequests";
+    const list = readJson(key, []);
+    const next = Array.isArray(list)
+      ? list.map((b) => (Number(b.tableNumber) === Number(tableNumber) ? { ...b, status: "resolved" } : b))
+      : [];
+    writeJson(key, next);
+    broadcast("orders", getOrders(rid));
+    return next;
   }
 
   /* ------------------------------------------------------------------------
@@ -724,8 +797,35 @@
   }
 
   function getRestaurants() {
-    const list = readJson(STORAGE_KEYS.restaurants, []);
-    if (!Array.isArray(list)) return [];
+    let list = readJson(STORAGE_KEYS.restaurants, []);
+    if (!Array.isArray(list)) list = [];
+    if (!list.some((r) => r && r.id === "restaurant")) {
+      list = [
+        {
+          id: "restaurant",
+          restaurantName: DEFAULT_SETTINGS.restaurantName,
+          ownerName: DEFAULT_SETTINGS.ownerName,
+          phone: DEFAULT_SETTINGS.phone,
+          whatsapp: DEFAULT_SETTINGS.whatsapp,
+          city: DEFAULT_SETTINGS.city,
+          address: DEFAULT_SETTINGS.address,
+          logo: DEFAULT_SETTINGS.logo,
+          tableCount: DEFAULT_SETTINGS.tableCount,
+          adminUsername: "admin",
+          adminPasswordHash: "",
+          plan: "Standard",
+          monthlyFee: 3500,
+          feeStatus: "Paid",
+          startDate: "2026-12-01",
+          expiryDate: "2027-01-05",
+          status: "Active",
+          disabled: false,
+          createdAt: new Date().toISOString()
+        },
+        ...list
+      ];
+      writeJson(STORAGE_KEYS.restaurants, list);
+    }
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -1153,15 +1253,29 @@
         .order("created_at", { ascending: false });
 
       if (error || !Array.isArray(data)) {
-        return getOrders();
+        return getOrders(explicitId);
       }
 
       const mapped = data.map(mapSupabaseOrderToAdmin);
-      const local = getOrders();
-      if (JSON.stringify(local) !== JSON.stringify(mapped)) {
-        saveOrders(mapped, explicitId);
+      const local = getOrders(explicitId);
+      // Merge Supabase rows with local orders so local orders are never wiped when Supabase SELECT returns []
+      const mergedMap = new Map();
+      local.forEach((o) => {
+        if (o && o.orderNumber) mergedMap.set(String(o.orderNumber), o);
+      });
+      mapped.forEach((o) => {
+        if (o && o.orderNumber) {
+          const existing = mergedMap.get(String(o.orderNumber));
+          mergedMap.set(String(o.orderNumber), existing ? { ...existing, ...o } : o);
+        }
+      });
+      const merged = Array.from(mergedMap.values()).sort(
+        (a, b) => new Date(b.createdAt || b.time || 0).getTime() - new Date(a.createdAt || a.time || 0).getTime()
+      );
+      if (JSON.stringify(local) !== JSON.stringify(merged)) {
+        saveOrders(merged, explicitId);
       }
-      return mapped;
+      return merged;
     } catch {
       return getOrders();
     }
@@ -1396,6 +1510,10 @@
     deleteFeedback,
     getStaff,
     saveStaff,
+    getWaiterCalls,
+    resolveWaiterCall,
+    getBillRequests,
+    resolveBillRequest,
     getSettings,
     saveSettings,
     getRestaurants,

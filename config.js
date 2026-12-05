@@ -31,7 +31,7 @@ const RESTAURANT_CONFIG = {
 
     // Path to the logo file. Replace the file and keep this path, or point
     // this value at the new file.
-    logo: "assets/logo.svg",
+    logo: "assets/logo.jpg",
 
     // Default number of tables created on a fresh copy. The admin can add or
     // remove tables later from Tables & QR Codes.
