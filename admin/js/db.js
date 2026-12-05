@@ -1149,7 +1149,7 @@
     const todaySales = todayOrders.reduce((sum, o) => sum + getOrderTotal(o), 0);
     const awaitingPayment = Math.max(0, todaySales - todayProfit);
 
-    const pendingOrders = todayOrders.filter((o) => ["Received", "Preparing", "Ready"].includes(o.status));
+    const pendingOrders = todayOrders.filter((o) => (o.status || "Received") === "Received");
 
     return {
       todayOrdersCount: todayOrders.length,

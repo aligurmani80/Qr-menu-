@@ -10,8 +10,8 @@
     if (!container) return;
 
     const orders = DB.getOrders();
-    // Kitchen only cares about Received and Preparing orders
-    const activeKitchenOrders = orders.filter((o) => ["Received", "Preparing"].includes(o.status));
+    // Kitchen only cares about Received (active) orders
+    const activeKitchenOrders = orders.filter((o) => (o.status || "Received") === "Received");
 
     container.innerHTML = `
       <div class="menu-toolbar">
@@ -64,15 +64,9 @@
               </div>
 
               <div class="kds-footer">
-                ${order.status === "Received" ? `
-                  <button class="btn btn-primary" style="width: 100%;" onclick="KitchenView.updateStatus('${order.orderNumber}', 'Preparing')">
-                    🍳 Start Preparing Order
-                  </button>
-                ` : `
-                  <button class="btn btn-success" style="width: 100%;" onclick="KitchenView.updateStatus('${order.orderNumber}', 'Ready')">
-                    🔔 Order Ready for Pickup
-                  </button>
-                `}
+                <button class="btn btn-success" style="width: 100%;" onclick="KitchenView.updateStatus('${order.orderNumber}', 'Completed')">
+                  ✓ Mark Order Completed
+                </button>
               </div>
             </div>
           `;

@@ -86,7 +86,7 @@ security definer
 set search_path = public, pg_temp
 as $$
 begin
-  if p_new_status not in ('Received', 'Preparing', 'Ready', 'Served', 'Paid') then
+  if p_new_status not in ('Received', 'Completed', 'Served', 'Paid') then
     return false;
   end if;
 

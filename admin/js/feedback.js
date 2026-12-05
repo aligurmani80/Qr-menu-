@@ -86,7 +86,7 @@
                 ? `<span class="status-badge badge-paid">Approved & Visible</span>`
                 : isRejected 
                   ? `<span class="status-badge badge-cancelled">Hidden</span>` 
-                  : `<span class="status-badge badge-preparing">Pending Moderation</span>`;
+                  : `<span class="status-badge badge-received">Pending Moderation</span>`;
 
               return `
                 <tr>

@@ -5,7 +5,7 @@
 
 "use strict";
 
-const CACHE_NAME = "qr-admin-shell-v8";
+const CACHE_NAME = "qr-admin-shell-v9";
 
 const SHELL_ASSETS = [
   "./",

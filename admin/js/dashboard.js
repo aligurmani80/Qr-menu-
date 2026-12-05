@@ -21,11 +21,11 @@
       return d === todayKey;
     });
 
-    // Today's Received & Active Orders (Received, Preparing, Ready) - newest first
-    const receivedOrders = todayOrders.filter((o) => ["Received", "Preparing", "Ready"].includes(o.status));
+    // Today's Received & Active Orders (Received) - newest first
+    const receivedOrders = todayOrders.filter((o) => (o.status || "Received") === "Received");
 
-    // Today's Completed Orders (Served, Paid) - newest first
-    const completedOrders = todayOrders.filter((o) => ["Served", "Paid"].includes(o.status));
+    // Today's Completed Orders (Completed, Paid) - newest first
+    const completedOrders = todayOrders.filter((o) => ["Completed", "Paid"].includes(o.status));
 
     container.innerHTML = `
       <!-- TOP BIG HERO STATS -->
@@ -185,12 +185,11 @@
     // Calculate next status action
     let nextActionBtn = "";
     if (status === "Received") {
-      nextActionBtn = `<button class="btn btn-advance" onclick="Dashboard.advanceStatus('${order.orderNumber}', 'Preparing')">Start Preparing →</button>`;
-    } else if (status === "Preparing") {
-      nextActionBtn = `<button class="btn btn-advance" style="background: var(--info);" onclick="Dashboard.advanceStatus('${order.orderNumber}', 'Ready')">Mark Ready →</button>`;
-    } else if (status === "Ready") {
-      nextActionBtn = `<button class="btn btn-advance" style="background: var(--success);" onclick="Dashboard.advanceStatus('${order.orderNumber}', 'Served')">Mark Served →</button>`;
-    } else if (status === "Served") {
+      nextActionBtn = `
+        <button class="btn btn-advance" style="background: var(--success);" onclick="Dashboard.advanceStatus('${order.orderNumber}', 'Completed')">Mark Completed →</button>
+        <button class="btn btn-advance" style="background: linear-gradient(135deg, #10B981, #059669); margin-left: 6px;" onclick="Dashboard.advanceStatus('${order.orderNumber}', 'Paid')">Collect & Mark Paid ✓</button>
+      `;
+    } else if (status === "Completed") {
       nextActionBtn = `<button class="btn btn-advance" style="background: linear-gradient(135deg, #10B981, #059669);" onclick="Dashboard.advanceStatus('${order.orderNumber}', 'Paid')">Collect & Mark Paid ✓</button>`;
     }
 

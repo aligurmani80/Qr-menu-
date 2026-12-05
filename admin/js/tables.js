@@ -386,7 +386,7 @@
   function getTableLiveStatus(tableNumber) {
     const num = Number(tableNumber);
     const unpaidOrders = DB.getOrders().filter(
-      (o) => Number(o.tableNumber) === num && o.status !== "Paid"
+      (o) => Number(o.tableNumber) === num && o.status !== "Paid" && o.status !== "Completed"
     );
     const waiterCalls = (typeof DB.getWaiterCalls === "function" ? DB.getWaiterCalls() : []).filter(
       (c) => Number(c.tableNumber) === num

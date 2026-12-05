@@ -56,9 +56,7 @@
         <div class="category-pills">
           <button class="cat-pill ${activeFilter === 'all' ? 'active' : ''}" onclick="OrdersView.setFilter('all')">All Orders</button>
           <button class="cat-pill ${activeFilter === 'received' ? 'active' : ''}" onclick="OrdersView.setFilter('received')">Received</button>
-          <button class="cat-pill ${activeFilter === 'preparing' ? 'active' : ''}" onclick="OrdersView.setFilter('preparing')">Preparing</button>
-          <button class="cat-pill ${activeFilter === 'ready' ? 'active' : ''}" onclick="OrdersView.setFilter('ready')">Ready</button>
-          <button class="cat-pill ${activeFilter === 'served' ? 'active' : ''}" onclick="OrdersView.setFilter('served')">Served</button>
+          <button class="cat-pill ${activeFilter === 'completed' ? 'active' : ''}" onclick="OrdersView.setFilter('completed')">Completed</button>
           <button class="cat-pill ${activeFilter === 'paid' ? 'active' : ''}" onclick="OrdersView.setFilter('paid')">Paid</button>
         </div>
 
@@ -101,9 +99,7 @@
                   <td style="text-align: right;">
                     <select class="form-control" style="display: inline-block; width: auto; padding: 4px 8px; font-size: 11px;" onchange="OrdersView.changeStatus('${order.orderNumber}', this.value)">
                       <option value="Received" ${status === 'Received' ? 'selected' : ''}>Received</option>
-                      <option value="Preparing" ${status === 'Preparing' ? 'selected' : ''}>Preparing</option>
-                      <option value="Ready" ${status === 'Ready' ? 'selected' : ''}>Ready</option>
-                      <option value="Served" ${status === 'Served' ? 'selected' : ''}>Served</option>
+                      <option value="Completed" ${status === 'Completed' ? 'selected' : ''}>Completed</option>
                       <option value="Paid" ${status === 'Paid' ? 'selected' : ''}>Paid</option>
                     </select>
                   </td>

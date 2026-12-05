@@ -23,20 +23,15 @@
   const DINE_IN = "dine-in";
   const TAKEAWAY = "takeaway";
   const ORDER_MODES = Object.freeze([DINE_IN, TAKEAWAY]);
-  const STATUS_ORDER = Object.freeze(["Received", "Preparing", "Ready", "Served", "Paid"]);
-  const TRACKING_STEPS = Object.freeze(["Received", "Preparing", "Ready", "Served"]);
+  const STATUS_ORDER = Object.freeze(["Received", "Completed", "Paid"]);
   const STATUS_MESSAGES = Object.freeze({
-    Received: "Preparing your food",
-    Preparing: "Preparing your food",
-    Ready: "Your food is ready",
-    Served: "Served — enjoy your meal",
+    Received: "Order Confirmed / Received",
+    Completed: "Order Completed",
     Paid: "Paid — thank you for dining with us",
   });
   const STATUS_TITLES = Object.freeze({
-    Received: "Order received",
-    Preparing: "Preparing your food",
-    Ready: "Your food is ready",
-    Served: "Served — enjoy your meal",
+    Received: "Order Confirmed / Received",
+    Completed: "Order Completed",
     Paid: "Paid — thank you for dining with us",
   });
   const MODE_LABELS = Object.freeze({
@@ -2134,32 +2129,29 @@
       successMobile.textContent = customerMobile || "—";
     }
 
-    successSteps.setAttribute("aria-label", "Order tracking");
-    successSteps.innerHTML = buildTrackingSteps(status);
-    successStatusMessage.textContent = STATUS_MESSAGES[status] || "Preparing your food";
+    const successItemsRow = document.getElementById("success-items-row");
+    const successItemsEl = document.getElementById("success-items");
+    if (successItemsRow && successItemsEl) {
+      const orderItems = Array.isArray(order.items) ? order.items : [];
+      if (orderItems.length) {
+        successItemsRow.hidden = false;
+        successItemsEl.innerHTML = orderItems
+          .map((it) => {
+            const qty = Number(it.quantity || it.qty || 1);
+            const amt = Number(it.lineTotal != null ? it.lineTotal : (Number(it.price || 0) * qty));
+            return `<div>${qty}x ${escapeHtml(it.name || it.title || "Item")} &mdash; ${formatMoney(amt)}</div>`;
+          })
+          .join("");
+      } else {
+        successItemsRow.hidden = true;
+      }
+    }
+
+    if (successSteps) successSteps.innerHTML = "";
+    successStatusMessage.textContent = STATUS_MESSAGES[status] || "Order Confirmed / Received";
     successCashNote.textContent = MODE_PAYMENT_LABELS[mode] || MODE_PAYMENT_LABELS[DINE_IN];
 
     syncFeedbackCard(order, status);
-  }
-
-  function buildTrackingSteps(status) {
-    const currentIndex = STATUS_ORDER.indexOf(status);
-
-    return TRACKING_STEPS.map((step, index) => {
-      const done = status === "Paid" || currentIndex > index;
-      const current = currentIndex === index;
-      const classes = ["tracking-step"];
-
-      if (done) classes.push("is-done");
-      else if (current) classes.push("is-current");
-
-      return (
-        `<li class="${classes.join(" ")}"${current ? ' aria-current="step"' : ""}>` +
-        `<span class="tracking-dot" aria-hidden="true">${done ? icon("check") : index + 1}</span>` +
-        `<span class="tracking-label">${escapeHtml(step)}</span>` +
-        `</li>`
-      );
-    }).join("");
   }
 
   function updateFeedbackStars() {
@@ -2173,7 +2165,7 @@
   }
 
   function syncFeedbackCard(order, status) {
-    const isFeedbackStatus = status === "Served" || status === "Paid";
+    const isFeedbackStatus = Boolean(order && order.orderNumber);
     if (!isFeedbackStatus) {
       feedbackCard.hidden = true;
       return;

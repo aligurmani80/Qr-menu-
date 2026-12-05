@@ -20,9 +20,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
-  <script src="config.js?v=20261205j" defer></script>
+  <script src="config.js?v=20261205k" defer></script>
   <script src="js/tenant.js?v=20261205e" defer></script>
-  <script src="js/main.js?v=20261205f" defer></script>
+  <script src="js/main.js?v=20261205l" defer></script>
   <script src="js/pwa.js?v=20261113g" defer></script>
 </head>
 <body>
@@ -319,6 +319,10 @@
             <dt>Mobile</dt>
             <dd id="success-mobile">&mdash;</dd>
           </div>
+          <div id="success-items-row" style="grid-column: 1 / -1;" hidden>
+            <dt>Items</dt>
+            <dd id="success-items">&mdash;</dd>
+          </div>
           <div>
             <dt>Total</dt>
             <dd id="success-total">Rs. 0</dd>
@@ -333,11 +337,10 @@
 
         <div class="tracking-block" aria-labelledby="tracking-kicker">
           <div class="tracking-head">
-            <span class="tracking-kicker" id="tracking-kicker">Live status</span>
-            <span class="tracking-refresh">Updates automatically every 10 seconds.</span>
+            <span class="tracking-kicker" id="tracking-kicker">Order status</span>
+            <span class="tracking-refresh">Order Confirmed / Received</span>
           </div>
-          <ol class="tracking-steps" id="success-steps" aria-label="Order tracking"></ol>
-          <p class="tracking-message" id="success-status-message" aria-live="polite">Preparing your food</p>
+          <p class="tracking-message" id="success-status-message" aria-live="polite">Order Confirmed / Received</p>
         </div>
 
         <div class="receipt-divider" aria-hidden="true"></div>

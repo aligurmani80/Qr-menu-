@@ -440,7 +440,7 @@
 
   function updatePendingBadge() {
     const orders = DB.getOrders();
-    const pendingCount = orders.filter((o) => ["Received", "Preparing", "Ready"].includes(o.status)).length;
+    const pendingCount = orders.filter((o) => (o.status || "Received") === "Received").length;
     const badge = document.getElementById("pending-orders-badge");
     if (badge) {
       badge.textContent = pendingCount;
