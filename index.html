@@ -110,7 +110,7 @@
               <span>Explore Features</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
             </a>
-            <a class="ks-btn ks-btn--glass" href="#demo-video">
+            <a class="ks-btn ks-btn--glass" href="#demo-video" onclick="setTimeout(function(){var v=document.getElementById('ksDemoVideo');if(v){v.play();}},700)">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"></circle><polygon points="10,8 16,12 10,16"></polygon></svg>
               <span>Watch Demo</span>
             </a>
@@ -567,6 +567,7 @@
 
         <div class="ks-video-frame">
           <div class="ks-video-ratio">
+            <video id="ksDemoVideo" controls preload="metadata" playsinline style="width:100%;max-width:380px;display:block;margin:0 auto 24px;border-radius:16px;background:#000" src="khanascan-demo.mp4"></video>
             <iframe
               src="https://www.youtube.com/embed/KiiFiXn8akg?rel=0"
               title="KhanaScan Product Demo Video"
