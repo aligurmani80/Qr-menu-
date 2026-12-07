@@ -724,7 +724,21 @@
     <span class="ks-wa-label">Need Help? Chat with Us</span>
   </a>
 
-  <script>
+  <style>
+#ks-wa-float{width:58px!important;height:58px!important;min-width:58px!important;border-radius:50%!important;padding:0!important;background:#25D366!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 6px 20px rgba(0,0,0,.35)!important;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;z-index:9999!important}
+#ks-wa-float:active{cursor:grabbing}
+#ks-wa-float .ks-wa-label{display:none!important}
+#ks-wa-float .ks-wa-icon{display:flex;align-items:center;justify-content:center}
+#ks-wa-float svg{width:30px!important;height:30px!important}
+</style>
+<script>
+(function(){var b=document.getElementById('ks-wa-float');if(!b)return;var sx,sy,ox,oy,drag=false,moved=false;try{var p=JSON.parse(localStorage.getItem('ksWaPos')||'null');if(p&&typeof p.x==='number'&&typeof p.y==='number'){b.style.left=p.x+'px';b.style.top=p.y+'px';b.style.right='auto';b.style.bottom='auto';}}catch(e){}
+b.addEventListener('pointerdown',function(e){drag=true;moved=false;sx=e.clientX;sy=e.clientY;var r=b.getBoundingClientRect();ox=r.left;oy=r.top;b.setPointerCapture(e.pointerId);});
+b.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){var r=b.getBoundingClientRect();var x=Math.min(Math.max(ox+dx,4),window.innerWidth-r.width-4);var y=Math.min(Math.max(oy+dy,4),window.innerHeight-r.height-4);b.style.left=x+'px';b.style.top=y+'px';b.style.right='auto';b.style.bottom='auto';}});
+b.addEventListener('pointerup',function(e){if(!drag)return;drag=false;if(moved){e.preventDefault();var r=b.getBoundingClientRect();try{localStorage.setItem('ksWaPos',JSON.stringify({x:r.left,y:r.top}));}catch(err){}setTimeout(function(){moved=false;},50);}});
+b.addEventListener('click',function(e){if(moved){e.preventDefault();e.stopPropagation();}},true);})();
+</script>
+<script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(function () {});
     }
