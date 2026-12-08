@@ -19,15 +19,15 @@
 const RESTAURANT_CONFIG = {
   restaurant: {
     // SAMPLE restaurant name. Replace with the real restaurant name.
-    name: "Karahi House",
+  name: "Karahi House",
     ownerName: "Restaurant Owner",
 
     // SAMPLE contact placeholders. Replace with the real numbers.
-    phone: "[RESTAURANT_PHONE]",
-    whatsappNumber: "[RESTAURANT_WHATSAPP_NUMBER]",
+  phone: "[RESTAURANT_PHONE]",
+  whatsappNumber: "[RESTAURANT_WHATSAPP_NUMBER]",
 
     city: "Lahore",
-    address: "[RESTAURANT_ADDRESS]",
+  address: "[RESTAURANT_ADDRESS]",
 
     // Path to the logo file. Replace the file and keep this path, or point
     // this value at the new file.
@@ -230,6 +230,56 @@ const RESTAURANT_CONFIG = {
       signature: false,
       sample: true,
     },
+     {
+      id: "chicken-malai-boti",
+      name: "Chicken Malai Boti",
+      description: "Creamy grilled chicken cubes with mild spices",
+      price: 680,
+      category: "bbq",
+      image: "assets/seekh-kebab.jpg",
+      popular: true,
+      active: true,
+     },
+     {
+      id: "chicken-wings",
+      name: "Chicken Wings",
+      description: "Crispy fried chicken wings, 6 pcs",
+      price: 450,
+      category: "fast-food",
+      image: "assets/chicken-tikka.jpg",
+      popular: false,
+      active: true,
+     },
+     {
+      id: "french-fries",
+      name: "French Fries",
+      description: "Golden crispy fries with seasoning",
+      price: 250,
+      category: "fast-food",
+      image: "assets/placeholder.jpg",
+      popular: false,
+      active: true,
+     },
+     {
+      id: "mineral-water",
+      name: "Mineral Water",
+      description: "Mineral water 500ml",
+      price: 80,
+      category: "drinks",
+      image: "assets/cold-drink.jpg",
+      popular: false,
+      active: true,
+     },
+     {
+      id: "kashmiri-chai",
+      name: "Kashmiri Chai",
+      description: "Traditional pink Kashmiri chai",
+      price: 200,
+      category: "drinks",
+      image: "assets/mint-lassi.jpg",
+      popular: false,
+      active: true,
+     },
   ],
 
   payment: {
