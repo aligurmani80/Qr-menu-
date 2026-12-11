@@ -799,33 +799,9 @@
   function getRestaurants() {
     let list = readJson(STORAGE_KEYS.restaurants, []);
     if (!Array.isArray(list)) list = [];
-    if (!list.some((r) => r && r.id === "restaurant")) {
-      list = [
-        {
-          id: "restaurant",
-          restaurantName: DEFAULT_SETTINGS.restaurantName,
-          ownerName: DEFAULT_SETTINGS.ownerName,
-          phone: DEFAULT_SETTINGS.phone,
-          whatsapp: DEFAULT_SETTINGS.whatsapp,
-          city: DEFAULT_SETTINGS.city,
-          address: DEFAULT_SETTINGS.address,
-          logo: DEFAULT_SETTINGS.logo,
-          tableCount: DEFAULT_SETTINGS.tableCount,
-          adminUsername: "admin",
-          adminPasswordHash: "",
-          plan: "Standard",
-          monthlyFee: 3500,
-          feeStatus: "Paid",
-          startDate: "2026-12-01",
-          expiryDate: "2027-01-05",
-          status: "Active",
-          disabled: false,
-          createdAt: new Date().toISOString()
-        },
-        ...list
-      ];
-      writeJson(STORAGE_KEYS.restaurants, list);
-    }
+    // Only restaurants added from the Super Admin panel are clients. The
+     // installed demo copy (id "restaurant") is never listed here.
+     list = list.filter((r) => r && r.id !== "restaurant");
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
