@@ -628,6 +628,11 @@
           price,
           category,
           image: typeof item.image === "string" ? item.image.trim() : "",
+          sizes: Array.isArray(item.sizes)
+            ? item.sizes
+                .map((z) => ({ name: String((z && z.name) || "").trim(), price: Number(z && z.price) }))
+                .filter((z) => z.name && Number.isFinite(z.price) && z.price > 0)
+            : [],
           popular: Boolean(item.popular),
           signature: Boolean(item.signature || item.isSignature),
           sample: Boolean(item.sample),
@@ -637,10 +642,28 @@
       .filter(Boolean);
   }
 
+  // Cart keys: plain itemId, or "itemId::SizeName" for sized dishes so the
+  // same dish in different sizes stays on separate cart lines.
+  function cartKeyFor(itemId, sizeName) {
+    return sizeName ? `${itemId}::${sizeName}` : itemId;
+  }
+  function resolveCartKey(key) {
+    const raw = String(key || "");
+    const sep = raw.indexOf("::");
+    const itemId = sep >= 0 ? raw.slice(0, sep) : raw;
+    const sizeName = sep >= 0 ? raw.slice(sep + 2) : "";
+    const item = menuById.get(itemId);
+    if (!item) return null;
+    if (!sizeName) return { item, sizeName: "", price: item.price, key: raw };
+    const size = (item.sizes || []).find((z) => z.name === sizeName);
+    if (!size) return null;
+    return { item, sizeName, price: size.price, key: raw };
+  }
+
   function pruneCartToMenu() {
     let removed = false;
     state.cart.forEach((_quantity, itemId) => {
-      if (!menuById.has(itemId)) {
+      if (!resolveCartKey(itemId)) {
         state.cart.delete(itemId);
         removed = true;
       }
@@ -664,7 +687,7 @@
     let changed = false;
     Object.entries(items).forEach(([itemId, value]) => {
       const quantity = normalizeCartQuantity(value);
-      if (quantity && menuById.has(itemId)) {
+      if (quantity && resolveCartKey(itemId)) {
         state.cart.set(itemId, quantity);
       } else {
         changed = true;
@@ -694,6 +717,34 @@
     } catch {
       // The on-screen cart still works; the next change will try saving again.
     }
+  }
+
+  async function loadCloudMenu() {
+    if (typeof supabaseClient === "undefined" || !supabaseClient) return;
+    try {
+      const { data, error } = await supabaseClient
+        .from("restaurant_menus")
+        .select("*")
+        .eq("restaurant_id", restaurantId)
+        .maybeSingle();
+      if (error || !data) return;
+      const cloudCats = Array.isArray(data.categories) ? data.categories : [];
+      cloudCats.forEach((c) => {
+        if (c && c.id && !categoryById.has(c.id)) {
+          categories.push(c);
+          categoryById.set(c.id, c);
+        }
+      });
+      const cloudMenu = normalizeMenu(Array.isArray(data.menu) ? data.menu : []);
+      if (!cloudMenu || !cloudMenu.length) return;
+      try { writeStoredJson(menuStorageKey, data.menu); } catch {}
+      baseMenuItems = cloudMenu.filter((item) => item.active);
+      rebuildMenuWithDeals();
+      renderCategoryRail();
+      renderMenu();
+      updateCartSummary();
+      syncAllMenuControls();
+    } catch { /* offline: local/config menu already rendered */ }
   }
 
   function loadMenu() {
@@ -949,10 +1000,13 @@
 
   function getCartEntries() {
     return Array.from(state.cart.entries())
-      .map(([itemId, quantity]) => {
-        const item = menuById.get(itemId);
-        if (!item || quantity <= 0) return null;
-        return { item, quantity, lineTotal: item.price * quantity };
+      .map(([key, quantity]) => {
+        const resolved = resolveCartKey(key);
+        if (!resolved || quantity <= 0) return null;
+        const item = resolved.sizeName
+          ? { ...resolved.item, id: key, baseId: resolved.item.id, sizeName: resolved.sizeName, price: resolved.price }
+          : resolved.item;
+        return { item, quantity, lineTotal: resolved.price * quantity };
       })
       .filter(Boolean);
   }
@@ -1259,7 +1313,8 @@
   function renderDishCard(item, trendingStats) {
     if (item.isDeal) return renderDealDishCard(item);
 
-    const quantity = getItemQuantity(item.id);
+    const hasSizes = Array.isArray(item.sizes) && item.sizes.length > 0;
+    const quantity = hasSizes ? 0 : getItemQuantity(item.id);
     const itemId = escapeHtml(item.id);
     const itemName = escapeHtml(item.name);
     const hasQuantity = quantity > 0;
@@ -1281,7 +1336,10 @@
       (chip ? `<p class="dish-category">${escapeHtml(chip)}</p>` : "") +
       `<h3 class="dish-name">${itemName}</h3>` +
       `<p class="dish-desc">${escapeHtml(item.description || "")}</p>` +
-      `<p class="dish-price">${formatMoney(item.price)}</p>` +
+      (hasSizes
+        ? `<p class="dish-desc">${item.sizes.map((z) => `${escapeHtml(z.name)} ${formatMoney(z.price)}`).join(" · ")}</p>` +
+          `<p class="dish-price">from ${formatMoney(Math.min(...item.sizes.map((z) => z.price)))}</p>`
+        : `<p class="dish-price">${formatMoney(item.price)}</p>`) +
       `</div>` +
       `<div class="dish-action">` +
       `<button class="add-button" type="button" data-cart-action="add" data-item-id="${itemId}" ` +
@@ -1544,7 +1602,7 @@
       `<div class="cart-item-main">` +
       `<div class="cart-item-top">` +
       `<div>` +
-      `<p class="cart-item-name">${quantity}x ${itemName}${isDeal ? ` <span class="cart-deal-chip">${escapeHtml(copy("dealLabel"))}</span>` : ""}</p>` +
+      `<p class="cart-item-name">${quantity}x ${itemName}${item.sizeName ? ` (${escapeHtml(item.sizeName)})` : ""}${isDeal ? ` <span class="cart-deal-chip">${escapeHtml(copy("dealLabel"))}</span>` : ""}</p>` +
       (isDeal
         ? `<p class="cart-item-deal">${escapeHtml(item.includedLabel)}</p>` +
           `<p class="cart-item-save">${escapeHtml(copy("saveBadge", { amount: formatMoney(item.savings * quantity) }))}</p>`
@@ -1683,8 +1741,11 @@
   }
 
   function updateQuantity(itemId, delta) {
-    const item = menuById.get(itemId);
-    if (!item) return null;
+    const resolved = resolveCartKey(itemId);
+    if (!resolved) return null;
+    const item = resolved.sizeName
+      ? { ...resolved.item, name: `${resolved.item.name} (${resolved.sizeName})` }
+      : resolved.item;
 
     const previous = getItemQuantity(itemId);
     if (previous === 0 && delta < 0) return null;
@@ -1692,17 +1753,18 @@
     if (next === previous) return null;
 
     state.cart.set(itemId, next);
-    syncMenuControls(itemId);
+    syncMenuControls(resolved.item.id);
     updateCartSummary();
     persistCart();
     return { item, previous, next };
   }
 
   function removeCartItem(itemId) {
-    const item = menuById.get(itemId);
-    if (!item || !state.cart.has(itemId)) return;
+    const resolved = resolveCartKey(itemId);
+    if (!resolved || !state.cart.has(itemId)) return;
+    const item = resolved.item;
     state.cart.delete(itemId);
-    syncMenuControls(itemId);
+    syncMenuControls(item.id);
     updateCartSummary();
     persistCart();
     renderCartContent({ itemId, action: "remove" });
@@ -1717,9 +1779,65 @@
     }
   }
 
+  function openSizeChooser(item) {
+    let overlay = document.getElementById("size-chooser");
+    if (overlay) overlay.remove();
+    overlay = document.createElement("div");
+    overlay.id = "size-chooser";
+    overlay.setAttribute("style", "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-end;justify-content:center;");
+    let selected = item.sizes[0];
+    let qty = 1;
+    const renderChooser = () => {
+      overlay.innerHTML =
+        '<div style="background:#fff;color:#111;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px;font-family:inherit;">' +
+        `<h3 style="margin:0 0 4px;font-size:18px;">${escapeHtml(item.name)}</h3>` +
+        '<p style="margin:0 0 14px;color:#666;font-size:13px;">Size choose karein aur quantity select karein</p>' +
+        item.sizes.map((z) =>
+          `<button type="button" data-size="${escapeHtml(z.name)}" style="display:flex;justify-content:space-between;width:100%;padding:13px 14px;margin-bottom:8px;border-radius:12px;border:2px solid ${selected.name === z.name ? "#FF5A00" : "#e5e5e5"};background:${selected.name === z.name ? "#FFF3EC" : "#fff"};font-size:15px;font-weight:600;cursor:pointer;"><span>${escapeHtml(z.name)}</span><span>${formatMoney(z.price)}</span></button>`
+        ).join("") +
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0;">' +
+        '<span style="font-weight:600;">Quantity</span>' +
+        '<div style="display:flex;align-items:center;gap:14px;">' +
+        `<button type="button" data-qty="-1" style="width:38px;height:38px;border-radius:50%;border:1px solid #ddd;background:#fff;font-size:18px;cursor:pointer;">−</button>` +
+        `<strong style="font-size:17px;min-width:20px;text-align:center;">${qty}</strong>` +
+        `<button type="button" data-qty="1" style="width:38px;height:38px;border-radius:50%;border:1px solid #ddd;background:#fff;font-size:18px;cursor:pointer;">+</button>` +
+        "</div></div>" +
+        `<button type="button" data-confirm style="width:100%;padding:15px;border:none;border-radius:12px;background:#FF5A00;color:#fff;font-size:16px;font-weight:700;cursor:pointer;">Add to Order · ${formatMoney(selected.price * qty)}</button>` +
+        '<button type="button" data-cancel style="width:100%;padding:11px;border:none;background:none;color:#666;font-size:14px;cursor:pointer;">Cancel</button>' +
+        "</div>";
+      overlay.querySelectorAll("[data-size]").forEach((b) => b.addEventListener("click", () => {
+        selected = item.sizes.find((z) => z.name === b.dataset.size) || selected;
+        renderChooser();
+      }));
+      overlay.querySelectorAll("[data-qty]").forEach((b) => b.addEventListener("click", () => {
+        qty = Math.min(MAX_QUANTITY, Math.max(1, qty + Number(b.dataset.qty)));
+        renderChooser();
+      }));
+      overlay.querySelector("[data-cancel]").addEventListener("click", () => overlay.remove());
+      overlay.querySelector("[data-confirm]").addEventListener("click", () => {
+        const key = cartKeyFor(item.id, selected.name);
+        const next = Math.min(MAX_QUANTITY, (state.cart.get(key) || 0) + qty);
+        state.cart.set(key, next);
+        persistCart();
+        updateCartSummary();
+        bumpCartBar();
+        announce(`${qty}x ${item.name} (${selected.name}) added`);
+        overlay.remove();
+      });
+    };
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.remove(); });
+    document.body.appendChild(overlay);
+    renderChooser();
+  }
+
   function handleMenuQuantity(button) {
     const itemId = button.dataset.itemId;
     const action = button.dataset.cartAction;
+    const sizedItem = menuById.get(itemId);
+    if (action === "add" && sizedItem && Array.isArray(sizedItem.sizes) && sizedItem.sizes.length) {
+      openSizeChooser(sizedItem);
+      return;
+    }
     const delta = action === "dec" ? -1 : 1;
     const card = button.closest(".dish-card");
     const change = updateQuantity(itemId, delta);
@@ -2016,8 +2134,9 @@
 
         return {
           type: "item",
-          id: item.id,
-          name: item.name,
+          id: item.baseId || item.id,
+          name: item.sizeName ? `${item.name} (${item.sizeName})` : item.name,
+          size: item.sizeName || "",
           price: item.price,
           quantity,
           lineTotal,
@@ -2928,6 +3047,7 @@
   renderMenu();
   syncServiceState();
   updateActiveOrderStrip();
+  loadCloudMenu();
 
   window.setInterval(refreshLiveState, 10000);
 })();
