@@ -1312,13 +1312,10 @@
   const SUPABASE_RESTAURANTS_MISSING_KEY = "qrMenu.v2.supabaseRestaurantsMissing";
 
   function isSupabaseRestaurantsAvailable() {
-    if (typeof supabaseClient === "undefined" || !supabaseClient) return false;
-    try {
-      return sessionStorage.getItem(SUPABASE_RESTAURANTS_MISSING_KEY) !== "1";
-    } catch {
-      return true;
-    }
-  }
+     // Always attempt the cloud sync when the client exists. A one-time
+     // error must not disable syncing for the whole session.
+     return typeof supabaseClient !== "undefined" && Boolean(supabaseClient);
+     }
 
   function isMissingRestaurantsTableError(error) {
     if (!error) return false;
