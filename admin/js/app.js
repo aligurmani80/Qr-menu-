@@ -436,6 +436,38 @@
         window.KitchenView.updateTimers();
       }
     }, 10000);
+
+    // Realtime order refresh: poll cloud orders every 5 seconds and
+    // re-render the active view when the order list changes, so a new
+    // order from another device appears without any click or refresh.
+    if (!isSuper) {
+      let lastOrdersSignature = JSON.stringify(DB.getOrders().map((o) => [o.orderNumber, o.status]));
+      setInterval(async () => {
+        try {
+          if (typeof DB.syncOrdersFromSupabase === "function") {
+            await DB.syncOrdersFromSupabase();
+          }
+        } catch (e) { /* keep polling */ }
+        const ordersNow = DB.getOrders();
+        const signature = JSON.stringify(ordersNow.map((o) => [o.orderNumber, o.status]));
+        if (signature !== lastOrdersSignature) {
+          const previousCount = JSON.parse(lastOrdersSignature).length;
+          lastOrdersSignature = signature;
+          if (ordersNow.length > previousCount) {
+            playChime();
+            const newest = ordersNow[0];
+            if (newest) showToast(`🔔 New Order #${newest.orderNumber} received for Table ${newest.tableNumber || "1"}!`, "primary");
+          }
+          state.lastSeenOrderCount = ordersNow.length;
+          updatePendingBadge();
+          if (state.activePage === "dashboard" && window.Dashboard) window.Dashboard.render();
+          if (state.activePage === "orders" && window.OrdersView) window.OrdersView.render();
+          if (state.activePage === "kitchen" && window.KitchenView) window.KitchenView.render();
+          if (state.activePage === "tables" && window.TablesView) window.TablesView.render();
+          if (state.activePage === "reports" && window.ReportsView) window.ReportsView.render();
+        }
+      }, 5000);
+    }
   }
 
   function updatePendingBadge() {
