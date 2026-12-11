@@ -348,6 +348,7 @@
         writeJson(`qrMenu.v2.categories_${targetId}`, list);
       }
       broadcast("categories", list);
+      pushMenuToSupabase(targetId);
       return { id, label: name };
     }
 
@@ -372,6 +373,7 @@
       writeJson(`qrMenu.v2.r.${targetId}.categories`, list);
       writeJson(`qrMenu.v2.categories_${targetId}`, list);
       broadcast("categories", list);
+      pushMenuToSupabase(targetId);
       return true;
     }
 
@@ -486,6 +488,7 @@
       writeJson(`qrMenu.v2.r.${targetId}.menu`, items);
       writeJson(`qrMenu.v2.menu_${targetId}`, items);
       broadcast("menu", items);
+      pushMenuToSupabase(targetId);
       return items;
     }
     writeJson(STORAGE_KEYS.menu, items);
@@ -505,6 +508,7 @@
       image: item.image || "assets/placeholder.jpg",
       popular: Boolean(item.popular),
       signature: Boolean(item.signature),
+      sizes: Array.isArray(item.sizes) ? item.sizes : [],
       active: item.active !== false
     };
     items.unshift(newItem);
@@ -1284,9 +1288,22 @@
 
   let ordersRealtimeStarted = false;
   function startOrdersSupabaseSync() {
-    if (ordersRealtimeStarted || typeof supabaseClient === "undefined" || !supabaseClient) return;
+    if (ordersRealtimeStarted) { syncOrdersFromSupabase(); return; }
+    if (typeof supabaseClient === "undefined" || !supabaseClient) {
+      // Supabase CDN may not have loaded yet; keep retrying instead of
+      // giving up for the whole session (a cause of missed realtime orders).
+      setTimeout(startOrdersSupabaseSync, 2000);
+      return;
+    }
     ordersRealtimeStarted = true;
     syncOrdersFromSupabase();
+    syncMenuFromSupabase();
+    if (typeof window !== "undefined") {
+      window.addEventListener("focus", () => { syncOrdersFromSupabase(); syncMenuFromSupabase(); });
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) { syncOrdersFromSupabase(); syncMenuFromSupabase(); }
+      });
+    }
 
     try {
       supabaseClient
@@ -1304,6 +1321,61 @@
     setInterval(() => {
       syncOrdersFromSupabase();
     }, 5000);
+  }
+
+  // ========================================================================
+  // SUPABASE MENU SYNC (per restaurant, across devices)
+  // Table: restaurant_menus(restaurant_id text PK, menu jsonb, categories jsonb)
+  // ========================================================================
+  let menuPushTimer = null;
+  function pushMenuToSupabase(targetId) {
+    const rid = targetId || resolveContextRestaurantId();
+    if (!rid || typeof supabaseClient === "undefined" || !supabaseClient) return;
+    clearTimeout(menuPushTimer);
+    menuPushTimer = setTimeout(async () => {
+      try {
+        await supabaseClient.from("restaurant_menus").upsert({
+          restaurant_id: rid,
+          menu: getMenuItems(rid),
+          categories: getCategories(rid),
+          updated_at: new Date().toISOString()
+        }, { onConflict: "restaurant_id" });
+      } catch { /* offline / table not created yet: local cache still works */ }
+    }, 400);
+  }
+
+  async function syncMenuFromSupabase(explicitId) {
+    const rid = resolveContextRestaurantId(explicitId);
+    if (!rid || typeof supabaseClient === "undefined" || !supabaseClient) return;
+    try {
+      const { data, error } = await supabaseClient
+        .from("restaurant_menus")
+        .select("*")
+        .eq("restaurant_id", rid)
+        .maybeSingle();
+      if (error) return;
+      const localMenu = getMenuItems(rid);
+      const localCats = getCategories(rid);
+      const cloudMenu = data && Array.isArray(data.menu) ? data.menu : [];
+      const cloudCats = data && Array.isArray(data.categories) ? data.categories : [];
+      if (cloudMenu.length || cloudCats.length) {
+        // Cloud wins when it has data.
+        if (JSON.stringify(cloudMenu) !== JSON.stringify(localMenu)) {
+          writeJson(`qrMenu.v2.r.${rid}.menu`, cloudMenu);
+          writeJson(`qrMenu.v2.menu_${rid}`, cloudMenu);
+          broadcast("menu", cloudMenu);
+        }
+        if (cloudCats.length && JSON.stringify(cloudCats) !== JSON.stringify(localCats)) {
+          writeJson(`qrMenu.v2.r.${rid}.categories`, cloudCats);
+          writeJson(`qrMenu.v2.categories_${rid}`, cloudCats);
+          broadcast("categories", cloudCats);
+        }
+      } else if (localMenu.length || localCats.length) {
+        // Cloud empty but this device has dishes (e.g. added on mobile
+        // before cloud sync existed): push them up automatically.
+        pushMenuToSupabase(rid);
+      }
+    } catch { /* keep local */ }
   }
 
   // ========================================================================
@@ -1467,6 +1539,8 @@
     syncOrdersFromSupabase,
     updateOrderStatusInSupabase,
     startOrdersSupabaseSync,
+    syncMenuFromSupabase,
+    pushMenuToSupabase,
     getTables,
     saveTables,
     addTable,

@@ -58,9 +58,10 @@
             <div class="menu-item-content">
               <div class="menu-item-head">
                 <h4 class="menu-item-title">${App.escapeHtml(item.name)}</h4>
-                <span class="menu-item-price">${App.formatMoney(item.price)}</span>
+                <span class="menu-item-price">${Array.isArray(item.sizes) && item.sizes.length ? 'from ' + App.formatMoney(Math.min(...item.sizes.map((z) => Number(z.price) || item.price))) : App.formatMoney(item.price)}</span>
               </div>
               <p class="menu-item-desc">${App.escapeHtml(item.description || 'Delicious freshly prepared specialty.')}</p>
+              ${Array.isArray(item.sizes) && item.sizes.length ? `<p style="font-size:12px;color:var(--text-dim);margin:4px 0;">${item.sizes.map((z) => `${App.escapeHtml(z.name)}: ${App.formatMoney(z.price)}`).join(' &nbsp;·&nbsp; ')}</p>` : ''}
 
               <div class="menu-item-foot">
                 <span style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); font-weight: 600;">${App.escapeHtml(item.category || 'general')}</span>
@@ -117,8 +118,22 @@
               </div>
 
               <div class="form-group">
-                <label class="form-label" for="item-image">Photo URL or Path</label>
-                <input class="form-control" type="text" id="item-image" placeholder="assets/dish-name.jpg or image URL">
+                <label class="form-label" for="item-image">Dish Picture (URL or choose from device)</label>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <input class="form-control" type="text" id="item-image" placeholder="Paste image URL (e.g. from Google) or pick a photo →" oninput="MenuView.previewImage(this.value)" style="flex:1;">
+                  <button type="button" class="btn btn-secondary" title="Choose picture from device" onclick="document.getElementById('item-image-file').click()" style="white-space:nowrap;">📁 Photo</button>
+                  <input type="file" id="item-image-file" accept="image/*" style="display:none;" onchange="MenuView.onImageFile(this)">
+                </div>
+                <img id="item-image-preview" alt="" style="display:none;margin-top:10px;width:120px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--border-subtle);">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Sizes (optional — e.g. Pizza Small / Medium / Large; leave blank if one price)</label>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+                  <input class="form-control" type="number" id="item-size-small" min="0" placeholder="Small Rs.">
+                  <input class="form-control" type="number" id="item-size-medium" min="0" placeholder="Medium Rs.">
+                  <input class="form-control" type="number" id="item-size-large" min="0" placeholder="Large Rs.">
+                </div>
               </div>
 
               <div class="form-group">
@@ -225,6 +240,12 @@
         descInput.value = item.description || "";
         popCheck.checked = Boolean(item.popular);
         sigCheck.checked = Boolean(item.signature);
+        const sz = Array.isArray(item.sizes) ? item.sizes : [];
+        const szVal = (n) => { const f = sz.find((z) => z.name === n); return f ? f.price : ""; };
+        document.getElementById("item-size-small").value = szVal("Small");
+        document.getElementById("item-size-medium").value = szVal("Medium");
+        document.getElementById("item-size-large").value = szVal("Large");
+        previewImage(item.image || "");
       }
     } else {
       title.textContent = "Add Menu Item";
@@ -236,6 +257,10 @@
       descInput.value = "";
       popCheck.checked = false;
       sigCheck.checked = false;
+      document.getElementById("item-size-small").value = "";
+      document.getElementById("item-size-medium").value = "";
+      document.getElementById("item-size-large").value = "";
+      previewImage("");
     }
 
     modal.classList.add("active");
@@ -266,6 +291,9 @@
     const description = document.getElementById("item-desc").value.trim();
     const popular = document.getElementById("item-popular").checked;
     const signature = document.getElementById("item-signature").checked;
+    const sizes = [["Small", "item-size-small"], ["Medium", "item-size-medium"], ["Large", "item-size-large"]]
+      .map(([name, id]) => ({ name, price: Number(document.getElementById(id).value) || 0 }))
+      .filter((z) => z.price > 0);
 
     if (category === "__NEW__") {
       const newCatName = document.getElementById("new-category-name").value.trim();
@@ -278,10 +306,10 @@
     }
 
     if (id) {
-      DB.updateMenuItem(id, { name, category, price, image, description, popular, signature });
+      DB.updateMenuItem(id, { name, category, price, image, description, popular, signature, sizes });
       App.showToast(`Updated "${name}" successfully`, "success");
     } else {
-      DB.addMenuItem({ name, category, price, image, description, popular, signature });
+      DB.addMenuItem({ name, category, price, image, description, popular, signature, sizes });
       App.showToast(`Added "${name}" to menu`, "success");
     }
 
@@ -346,6 +374,43 @@
     }
   }
 
+  function previewImage(src) {
+    const img = document.getElementById("item-image-preview");
+    if (!img) return;
+    const val = String(src || "").trim();
+    if (val && val !== "assets/placeholder.jpg") {
+      img.src = val;
+      img.style.display = "block";
+      img.onerror = () => { img.style.display = "none"; };
+    } else {
+      img.removeAttribute("src");
+      img.style.display = "none";
+    }
+  }
+
+  function onImageFile(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 800;
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+        document.getElementById("item-image").value = dataUrl;
+        previewImage(dataUrl);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    input.value = "";
+  }
+
   window.MenuView = {
     render,
     setCategory,
@@ -358,6 +423,8 @@
     deleteCategory,
     checkNewCategory,
     saveItemForm,
+    previewImage,
+    onImageFile,
     toggleActive,
     deleteItem
   };

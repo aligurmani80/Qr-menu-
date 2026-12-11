@@ -83,7 +83,7 @@
             ${orders.length ? orders.map((order) => {
               const total = DB.getOrderTotal(order);
               const items = Array.isArray(order.items) ? order.items : [];
-              const itemsSummary = items.map((i) => `${i.quantity || 1}x ${i.name}`).join(", ");
+              const itemsSummary = items.map((i) => `${i.quantity || 1}x ${i.name}${i.size && !String(i.name).includes(i.size) ? ` (${i.size})` : ""}`).join(", ");
               const status = order.status || "Received";
               const statusClass = `badge-${status.toLowerCase()}`;
 
@@ -91,7 +91,7 @@
                 <tr>
                   <td><strong style="color: var(--primary);">#${App.escapeHtml(order.orderNumber)}</strong></td>
                   <td><span class="order-table-badge">${order.tableNumber ? `Table ${order.tableNumber}` : order.mode || 'Dine-In'}</span></td>
-                  <td>${App.formatTimeAgo(order.time || order.createdAt)}</td>
+                  <td>${App.formatTimeAgo(order.time || order.createdAt)}<br><span style="font-size:11px;color:var(--text-dim);">${new Date(order.time || order.createdAt).toLocaleTimeString("en-PK", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Karachi" })}</span></td>
                   <td>${App.escapeHtml(order.customerName || 'Walk-in Guest')}</td>
                   <td style="max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${App.escapeHtml(itemsSummary)}">${App.escapeHtml(itemsSummary || 'No items')}</td>
                   <td><strong>${App.formatMoney(total)}</strong></td>
