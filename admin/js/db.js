@@ -1399,6 +1399,12 @@
           }
           return mapped;
         });
+        // Keep restaurants that were just added on this device but have not
+        // reached the cloud yet, so a sync never wipes a brand-new add.
+        const mergedIds = new Set(merged.map((r) => r.id));
+        localById.forEach((local, id) => {
+          if (!mergedIds.has(id)) merged.push(local);
+        });
         saveRestaurants(merged);
         return merged;
       }
