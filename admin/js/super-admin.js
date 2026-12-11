@@ -716,6 +716,11 @@
         expiryDate
       });
 
+      // Wait for the cloud save to finish so the new restaurant admin can
+      // log in straight away.
+      if (typeof DB.upsertRestaurantToSupabase === "function") {
+        await DB.upsertRestaurantToSupabase(created);
+      }
       App.showToast(`Restaurant "${created.restaurantName}" added with full A to Z data!`, "success");
       closeModal();
       render();
