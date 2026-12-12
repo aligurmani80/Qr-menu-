@@ -588,7 +588,7 @@
 
         <div class="ks-video-frame">
           <div class="ks-video-ratio">
-            <video id="ksDemoVideo" controls preload="metadata" playsinline style="width:100%;max-width:380px;display:block;margin:0 auto 24px;border-radius:16px;background:#000" src="khanascan-demo.mp4"></video>
+            <video id="ksDemoVideo" controls preload="none" playsinline style="width:100%;max-width:380px;display:block;margin:0 auto 24px;border-radius:16px;background:#000" src="khanascan-demo.mp4"></video>
             <iframe
               src="https://www.youtube.com/embed/KiiFiXn8akg?rel=0"
               title="KhanaScan Product Demo Video"
@@ -743,5 +743,6 @@ b.addEventListener('click',function(e){if(moved){e.preventDefault();e.stopPropag
       navigator.serviceWorker.register("sw.js").catch(function () {});
     }
   </script>
+<script src="js/support.js?v=20261212b" defer></script>
 </body>
 </html>
