@@ -237,7 +237,16 @@
       if (!Array.isArray(stored)) {
         stored = readJson(`qrMenu.v2.tables_${targetId}`, []);
       }
-      return Array.isArray(stored) ? stored.sort((a, b) => Number(a.number) - Number(b.number)) : [];
+      if (!Array.isArray(stored) || !stored.length) {
+        const rest = typeof getRestaurantById === "function" ? getRestaurantById(targetId) : null;
+        const count = Math.max(1, Math.min(99, Number(rest && (rest.tableCount || rest.table_count)) || 10));
+        stored = [];
+        for (let i = 1; i <= count; i++) {
+          stored.push({ id: `table-${i}`, number: i, name: `Table ${i}`, seats: 4, active: true });
+        }
+        writeJson(`qrMenu.v2.r.${targetId}.tables`, stored);
+      }
+      return stored.sort((a, b) => Number(a.number) - Number(b.number));
     }
     let tables = readJson(STORAGE_KEYS.tables);
     if (!Array.isArray(tables) || !tables.length) {
@@ -1358,6 +1367,7 @@
     }
     ordersRealtimeStarted = true;
     syncOrdersFromSupabase();
+    syncWaiterRequestsFromSupabase();
     syncMenuFromSupabase();
     if (typeof window !== "undefined") {
       window.addEventListener("focus", () => { syncOrdersFromSupabase(); syncMenuFromSupabase(); });
@@ -1381,6 +1391,7 @@
 
     setInterval(() => {
       syncOrdersFromSupabase();
+      syncWaiterRequestsFromSupabase();
     }, 5000);
   }
 

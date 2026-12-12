@@ -372,8 +372,20 @@
 
     // Setup real-time subscribers
     state.lastSeenOrderCount = DB.getOrders().length;
+    let seenWaiterCallIds = new Set((typeof DB.getWaiterCalls === "function" ? DB.getWaiterCalls() : []).map((c) => String(c.cloudId || c.id)));
     DB.subscribe("orders", (orders) => {
       if (Auth.isSuperAdmin()) return;
+
+      if (typeof DB.getWaiterCalls === "function") {
+        DB.getWaiterCalls().forEach((c) => {
+          const cid = String(c.cloudId || c.id);
+          if (!seenWaiterCallIds.has(cid)) {
+            seenWaiterCallIds.add(cid);
+            playChime();
+            showToast(`🔔 Table ${c.tableNumber} ne waiter bulaya hai!`, "primary");
+          }
+        });
+      }
 
       const currentCount = orders.length;
       if (currentCount > state.lastSeenOrderCount) {
