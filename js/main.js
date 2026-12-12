@@ -633,6 +633,8 @@
                 .map((z) => ({ name: String((z && z.name) || "").trim(), price: Number(z && z.price) }))
                 .filter((z) => z.name && Number.isFinite(z.price) && z.price > 0)
             : [],
+          spice: String(item.spice || "").trim(),
+          allergens: String(item.allergens || "").trim(),
           popular: Boolean(item.popular),
           signature: Boolean(item.signature || item.isSignature),
           sample: Boolean(item.sample),
@@ -1336,6 +1338,12 @@
       (chip ? `<p class="dish-category">${escapeHtml(chip)}</p>` : "") +
       `<h3 class="dish-name">${itemName}</h3>` +
       `<p class="dish-desc">${escapeHtml(item.description || "")}</p>` +
+      (item.spice && item.spice !== "None"
+        ? `<p class="dish-desc" style="color:#e11d48;font-weight:700;">🌶 ${escapeHtml(item.spice)}${item.spice === "Extra Hot" ? " 🌶🌶" : item.spice === "Hot" ? " 🌶" : ""}</p>`
+        : "") +
+      (item.allergens
+        ? `<p class="dish-desc" style="color:#b45309;font-weight:600;">⚠ Allergy: ${escapeHtml(item.allergens)}</p>`
+        : "") +
       (hasSizes
         ? `<p class="dish-desc">${item.sizes.map((z) => `${escapeHtml(z.name)} ${formatMoney(z.price)}`).join(" · ")}</p>` +
           `<p class="dish-price">from ${formatMoney(Math.min(...item.sizes.map((z) => z.price)))}</p>`
@@ -1633,6 +1641,9 @@
       `<div class="total-row"><span>${escapeHtml(copy("subtotal"))}</span><span class="amount">${formatMoney(totals.subtotal)}</span></div>` +
       `<div class="total-row total-row--grand"><span>${escapeHtml(copy("total"))}</span><span class="amount">${formatMoney(totals.total)}</span></div>` +
       `</div>` +
+      `<div style="border:2px solid #16a34a;border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(22,163,74,0.08);">` +
+      `<p style="margin:0;font-weight:800;">💵 Payment: Cash ✓</p>` +
+      `<p style="margin:4px 0 0;font-size:13px;opacity:0.85;">Cash table / counter par ada karein. (Sirf cash payment hai)</p></div>` +
       `<p class="cash-note">${icon("cash")}<span>${escapeHtml(paymentNoteForMode())}</span></p>` +
       `<button class="place-order-btn" type="button" data-place-order>${escapeHtml(copy("placeOrder"))} ${icon("arrow-right", "icon--directional")}</button>` +
       (showBillButton
@@ -2145,7 +2156,7 @@
       subtotal: totals.subtotal,
       total: totals.total,
       currency: currency.symbol || "",
-      paymentMethod: "cash",
+      paymentMethod: "Cash",
       paymentNote: storedPaymentNote(mode),
       time: now.toISOString(),
       status: initialStatus,
@@ -2160,6 +2171,7 @@
       items: order.items,
       total_amount: order.total,
       order_type: order.mode,
+      payment_method: "Cash",
     };
 
     try {
@@ -2502,6 +2514,75 @@
 
     syncServiceState();
     showToast(copy("waiterCallSent", { table: tableNumber }));
+
+    // Cloud: admin panel (dusri device) tak waiter call pohanchayein.
+    // Table na ho to khamoshi se local hi rahega.
+    try {
+      if (typeof saveWaiterRequestToSupabase === "function") {
+        saveWaiterRequestToSupabase({ restaurant_id: restaurantId, table_no: tableNumber });
+      }
+    } catch (e) { /* local call already saved */ }
+  }
+
+  /* ------------------------------------------------------------------------
+     Floor map: tables ka layout, apni table highlighted,
+     active orders wali tables occupied.
+     ------------------------------------------------------------------------ */
+  async function openFloorMap() {
+    let count = 12;
+    try {
+      const tc = Number(tenantRestaurant && (tenantRestaurant.tableCount || tenantRestaurant.table_count));
+      if (Number.isFinite(tc) && tc > 0) count = Math.min(99, tc);
+    } catch (e) {}
+    const own = Number(state.table) || 0;
+    if (own > count) count = own;
+
+    const occupied = new Set();
+    try {
+      if (typeof supabaseClient !== "undefined" && supabaseClient) {
+        const { data } = await supabaseClient
+          .from("orders")
+          .select("table_no,status")
+          .eq("restaurant_id", restaurantId)
+          .neq("status", "Paid")
+          .neq("status", "Completed");
+        (Array.isArray(data) ? data : []).forEach((r) => {
+          const n = Number(r && r.table_no);
+          if (n > 0) occupied.add(n);
+        });
+      }
+    } catch (e) { /* layout only */ }
+
+    let overlay = document.getElementById("floor-map-overlay");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.id = "floor-map-overlay";
+      overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;";
+      overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.style.display = "none"; });
+      document.body.appendChild(overlay);
+    }
+    const cells = [];
+    for (let n = 1; n <= count; n++) {
+      const isOwn = n === own;
+      const isOcc = occupied.has(n) && !isOwn;
+      const bg = isOwn ? "#16a34a" : isOcc ? "#f59e0b" : "#e5e7eb";
+      const fg = isOwn || isOcc ? "#fff" : "#374151";
+      cells.push(
+        `<div style="background:${bg};color:${fg};border-radius:14px;padding:16px 4px;text-align:center;font-weight:800;">` +
+        `<div style="font-size:20px;">🪑 ${n}</div>` +
+        `<div style="font-size:11px;font-weight:600;">${isOwn ? "Aap ki table" : isOcc ? "Occupied" : "Free"}</div></div>`
+      );
+    }
+    overlay.innerHTML =
+      `<div style="background:#fff;color:#111;border-radius:20px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:20px;">` +
+      `<div style="display:flex;justify-content:space-between;align-items:center;">` +
+      `<h3 style="margin:0;font-size:20px;">🗺 Floor Map</h3>` +
+      `<button type="button" id="floor-map-close" style="border:none;background:#f3f4f6;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer;">✕</button></div>` +
+      `<p style="font-size:13px;color:#6b7280;">🟩 Aap ki table &nbsp; 🟧 Occupied &nbsp; ⬜ Free</p>` +
+      `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;">${cells.join("")}</div></div>`;
+    overlay.style.display = "flex";
+    const closeBtn = document.getElementById("floor-map-close");
+    if (closeBtn) closeBtn.addEventListener("click", () => { overlay.style.display = "none"; });
   }
 
   function mergeBillItems(orders) {
@@ -2953,6 +3034,10 @@
       const button = event.target.closest("[data-service-action]");
       if (!button || button.disabled) return;
 
+      if (button.dataset.serviceAction === "floor-map") {
+        openFloorMap();
+        return;
+      }
       if (button.dataset.serviceAction === "waiter") {
         callWaiter();
       } else {

@@ -48,25 +48,42 @@ function sameRestaurant(row) {
 // ---------- CUSTOMER: order Supabase mein save karein ----------
 async function saveOrderToSupabase(order) {
   const source = order || {};
-  const { error } = await supabaseClient
-    .from("orders")
-    .insert([{
-      order_id: source.order_id,
-      restaurant_id: String(source.restaurant_id || "").trim() || currentRestaurantId(),
-      table_no: source.table_no || null,
-      customer_name: source.customer_name,
-      customer_mobile: source.customer_mobile,
-      items: source.items,
-      total_amount: source.total_amount,
-      status: "Received",
-      order_type: source.order_type
-    }]);
-
+  const row = {
+    order_id: source.order_id,
+    restaurant_id: String(source.restaurant_id || "").trim() || currentRestaurantId(),
+    table_no: source.table_no || null,
+    customer_name: source.customer_name,
+    customer_mobile: source.customer_mobile,
+    items: source.items,
+    total_amount: source.total_amount,
+    status: "Received",
+    order_type: source.order_type,
+    payment_method: source.payment_method || "Cash"
+  };
+  let { error } = await supabaseClient.from("orders").insert([row]);
+  if (error && /payment_method/i.test(error.message || "")) {
+    // Column abhi nahi bana to baghair us ke dobara try karein.
+    delete row.payment_method;
+    ({ error } = await supabaseClient.from("orders").insert([row]));
+  }
   if (error) {
     console.error("Supabase order save failed:", error.message);
     return false;
   }
   return true;
+}
+
+// ---------- CUSTOMER: waiter call cloud par bhejein ----------
+async function saveWaiterRequestToSupabase(req) {
+  try {
+    const { error } = await supabaseClient.from("waiter_requests").insert([{
+      restaurant_id: String((req && req.restaurant_id) || "").trim() || currentRestaurantId(),
+      table_no: Number(req && req.table_no) || null,
+      status: "Pending"
+    }]);
+    if (error) { console.warn("Waiter request cloud save skipped:", error.message); return false; }
+    return true;
+  } catch (e) { return false; }
 }
 
 // ---------- ADMIN: Supabase se orders load karein (naye pehle) ----------
