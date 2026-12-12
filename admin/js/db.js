@@ -509,6 +509,8 @@
       popular: Boolean(item.popular),
       signature: Boolean(item.signature),
       sizes: Array.isArray(item.sizes) ? item.sizes : [],
+      spice: item.spice || "None",
+      allergens: item.allergens || "",
       active: item.active !== false
     };
     items.unshift(newItem);
@@ -705,9 +707,17 @@
       const local = readJson(key, []);
       const list = Array.isArray(local) ? local : [];
       const known = new Set(list.map((c) => String(c.cloudId || c.id)));
+      let toasted = [];
+      try { toasted = JSON.parse(sessionStorage.getItem("qrMenu.v2.waiterToasted") || "[]"); } catch (e) { toasted = []; }
+      const toastedSet = new Set(toasted.map(String));
       const fresh = [];
       data.forEach((row) => {
-        if (known.has(String(row.id))) return;
+        if (toastedSet.has(String(row.id))) return;
+        toastedSet.add(String(row.id));
+        if (known.has(String(row.id))) {
+          fresh.push({ id: `WAITER-CLOUD-${row.id}`, cloudId: row.id, tableNumber: Number(row.table_no) || 1, time: row.created_at || new Date().toISOString(), status: "Pending" });
+          return;
+        }
         const call = {
           id: `WAITER-CLOUD-${row.id}`,
           cloudId: row.id,
@@ -718,6 +728,7 @@
         list.push(call);
         fresh.push(call);
       });
+      try { sessionStorage.setItem("qrMenu.v2.waiterToasted", JSON.stringify(Array.from(toastedSet))); } catch (e) {}
       if (fresh.length) {
         writeJson(key, list);
         broadcast("orders", getOrders(rid));

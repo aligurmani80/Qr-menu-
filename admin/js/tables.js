@@ -60,7 +60,7 @@
       live: getTableLiveStatus(t.number)
     }));
     const freeCount = allTables.filter((x) => x.live.code === "free").length;
-    const occupiedCount = allTables.filter((x) => x.live.code === "occupied").length;
+    const occupiedCount = allTables.filter((x) => x.live.unpaidOrders && x.live.unpaidOrders.length > 0).length;
     const waiterCount = allTables.filter((x) => x.live.code === "waiter").length;
     const billCount = allTables.filter((x) => x.live.code === "bill").length;
 
