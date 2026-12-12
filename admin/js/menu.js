@@ -61,6 +61,8 @@
                 <span class="menu-item-price">${Array.isArray(item.sizes) && item.sizes.length ? 'from ' + App.formatMoney(Math.min(...item.sizes.map((z) => Number(z.price) || item.price))) : App.formatMoney(item.price)}</span>
               </div>
               <p class="menu-item-desc">${App.escapeHtml(item.description || 'Delicious freshly prepared specialty.')}</p>
+              ${item.spice && item.spice !== 'None' ? `<p style="font-size:12px;color:#fb7185;font-weight:700;margin:2px 0;">🌶 Mirch: ${App.escapeHtml(item.spice)}</p>` : ''}
+              ${item.allergens ? `<p style="font-size:12px;color:#fbbf24;font-weight:600;margin:2px 0;">⚠ Allergy: ${App.escapeHtml(item.allergens)}</p>` : ''}
               ${Array.isArray(item.sizes) && item.sizes.length ? `<p style="font-size:12px;color:var(--text-dim);margin:4px 0;">${item.sizes.map((z) => `${App.escapeHtml(z.name)}: ${App.formatMoney(z.price)}`).join(' &nbsp;·&nbsp; ')}</p>` : ''}
 
               <div class="menu-item-foot">
@@ -133,6 +135,23 @@
                   <input class="form-control" type="number" id="item-size-small" min="0" placeholder="Small Rs.">
                   <input class="form-control" type="number" id="item-size-medium" min="0" placeholder="Medium Rs.">
                   <input class="form-control" type="number" id="item-size-large" min="0" placeholder="Large Rs.">
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <div class="form-group">
+                  <label class="form-label" for="item-spice">🌶 Mirch (Spice Level)</label>
+                  <select class="form-control" id="item-spice">
+                    <option value="None">None (mirch nahi)</option>
+                    <option value="Mild">Mild (halki)</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hot">Hot (tez)</option>
+                    <option value="Extra Hot">Extra Hot (bohat tez)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="item-allergens">⚠ Allergy (optional)</label>
+                  <input class="form-control" type="text" id="item-allergens" placeholder="e.g. Peanuts, Milk, Egg">
                 </div>
               </div>
 
@@ -238,6 +257,8 @@
         priceInput.value = item.price || 0;
         imgInput.value = item.image || "";
         descInput.value = item.description || "";
+        document.getElementById("item-spice").value = item.spice || "None";
+        document.getElementById("item-allergens").value = item.allergens || "";
         popCheck.checked = Boolean(item.popular);
         sigCheck.checked = Boolean(item.signature);
         const sz = Array.isArray(item.sizes) ? item.sizes : [];
@@ -255,6 +276,8 @@
       priceInput.value = "";
       imgInput.value = "assets/placeholder.jpg";
       descInput.value = "";
+      document.getElementById("item-spice").value = "None";
+      document.getElementById("item-allergens").value = "";
       popCheck.checked = false;
       sigCheck.checked = false;
       document.getElementById("item-size-small").value = "";
@@ -289,6 +312,8 @@
     const price = Number(document.getElementById("item-price").value) || 0;
     const image = document.getElementById("item-image").value.trim() || "assets/placeholder.jpg";
     const description = document.getElementById("item-desc").value.trim();
+    const spice = document.getElementById("item-spice").value || "None";
+    const allergens = document.getElementById("item-allergens").value.trim();
     const popular = document.getElementById("item-popular").checked;
     const signature = document.getElementById("item-signature").checked;
     const sizes = [["Small", "item-size-small"], ["Medium", "item-size-medium"], ["Large", "item-size-large"]]
@@ -306,10 +331,10 @@
     }
 
     if (id) {
-      DB.updateMenuItem(id, { name, category, price, image, description, popular, signature, sizes });
+      DB.updateMenuItem(id, { name, category, price, image, description, popular, signature, sizes, spice, allergens });
       App.showToast(`Updated "${name}" successfully`, "success");
     } else {
-      DB.addMenuItem({ name, category, price, image, description, popular, signature, sizes });
+      DB.addMenuItem({ name, category, price, image, description, popular, signature, sizes, spice, allergens });
       App.showToast(`Added "${name}" to menu`, "success");
     }
 

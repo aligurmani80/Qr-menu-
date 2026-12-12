@@ -674,7 +674,56 @@
       : [];
     writeJson(key, next);
     broadcast("orders", getOrders(rid));
+    // Cloud par bhi resolved mark karein (table na ho to khamoshi se skip)
+    try {
+      if (typeof supabaseClient !== "undefined" && supabaseClient) {
+        supabaseClient.from("waiter_requests")
+          .update({ status: "resolved" })
+          .eq("restaurant_id", targetId || "restaurant")
+          .eq("table_no", Number(tableNumber))
+          .eq("status", "Pending")
+          .then(() => {}, () => {});
+      }
+    } catch (e) {}
     return next;
+  }
+
+  // Cloud waiter requests -> local list. Nayi calls ki list return karta hai
+  // taake app toast/sound baja sake. Table missing ho to [] (graceful).
+  async function syncWaiterRequestsFromSupabase(rid) {
+    const targetId = resolveContextRestaurantId(rid);
+    if (!targetId || typeof supabaseClient === "undefined" || !supabaseClient) return [];
+    try {
+      const { data, error } = await supabaseClient
+        .from("waiter_requests")
+        .select("*")
+        .eq("restaurant_id", targetId)
+        .eq("status", "Pending")
+        .order("created_at", { ascending: true });
+      if (error || !Array.isArray(data)) return [];
+      const key = `qrMenu.v2.r.${targetId}.waiterCalls`;
+      const local = readJson(key, []);
+      const list = Array.isArray(local) ? local : [];
+      const known = new Set(list.map((c) => String(c.cloudId || c.id)));
+      const fresh = [];
+      data.forEach((row) => {
+        if (known.has(String(row.id))) return;
+        const call = {
+          id: `WAITER-CLOUD-${row.id}`,
+          cloudId: row.id,
+          tableNumber: Number(row.table_no) || 1,
+          time: row.created_at || new Date().toISOString(),
+          status: "Pending"
+        };
+        list.push(call);
+        fresh.push(call);
+      });
+      if (fresh.length) {
+        writeJson(key, list);
+        broadcast("orders", getOrders(rid));
+      }
+      return fresh;
+    } catch (e) { return []; }
   }
 
   function getBillRequests(rid) {
@@ -1217,6 +1266,7 @@
       items: Array.isArray(row.items) ? row.items : [],
       total: Number(row.total_amount) || 0,
       status: row.status || "Received",
+      paymentMethod: row.payment_method || "Cash",
       time: row.created_at || new Date().toISOString(),
       createdAt: row.created_at || new Date().toISOString()
     };
@@ -1565,6 +1615,7 @@
     saveStaff,
     getWaiterCalls,
     resolveWaiterCall,
+    syncWaiterRequestsFromSupabase,
     getBillRequests,
     resolveBillRequest,
     getSettings,

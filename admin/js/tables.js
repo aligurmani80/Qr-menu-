@@ -90,6 +90,22 @@
         <span class="status-badge" style="background: rgba(16, 185, 129, 0.16); color: #34D399; padding: 6px 12px; font-size: 12px;">Bill Requested: ${billCount}</span>
       </div>
 
+      <div style="margin-bottom:20px;">
+        <h4 style="font-size:15px;font-weight:800;color:#FFF;margin:0 0 4px;">🗺 Floor Map</h4>
+        <p style="font-size:12px;color:var(--text-dim);margin:0 0 10px;">🟩 Free &nbsp; 🟧 Occupied &nbsp; 🔴 Waiter called &nbsp; 🟦 Bill requested</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;">
+          ${allTables.map(({ table, live }) => {
+            const bg = live.code === 'waiter' ? 'rgba(255,90,0,0.25)' : live.code === 'bill' ? 'rgba(16,185,129,0.22)' : live.code === 'occupied' ? 'rgba(245,158,11,0.22)' : 'rgba(156,163,175,0.14)';
+            const icon = live.code === 'waiter' ? '🔔' : live.code === 'bill' ? '🧾' : live.code === 'occupied' ? '🍽' : '🪑';
+            return `<div style="background:${bg};border:1px solid ${live.borderColor};border-radius:14px;padding:14px 6px;text-align:center;">
+              <div style="font-size:20px;">${icon}</div>
+              <div style="font-weight:800;color:#FFF;">Table ${table.number}</div>
+              <div style="font-size:11px;color:${live.color};font-weight:700;">${App.escapeHtml(live.label)}</div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+
       <div class="tables-grid">
         ${allTables.map(({ table, live }) => {
           const tableUrl = getTableUrl(table.number);

@@ -94,7 +94,7 @@
                   <td>${App.formatTimeAgo(order.time || order.createdAt)}<br><span style="font-size:11px;color:var(--text-dim);">${new Date(order.time || order.createdAt).toLocaleTimeString("en-PK", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Karachi" })}</span></td>
                   <td>${App.escapeHtml(order.customerName || 'Walk-in Guest')}</td>
                   <td style="max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${App.escapeHtml(itemsSummary)}">${App.escapeHtml(itemsSummary || 'No items')}</td>
-                  <td><strong>${App.formatMoney(total)}</strong></td>
+                  <td><strong>${App.formatMoney(total)}</strong><br><span style="font-size:11px;color:#34D399;font-weight:700;">💵 Payment: ${App.escapeHtml(order.paymentMethod || 'Cash')}</span></td>
                   <td><span class="status-badge ${statusClass}">${status}</span></td>
                   <td style="text-align: right;">
                     <select class="form-control" style="display: inline-block; width: auto; padding: 4px 8px; font-size: 11px;" onchange="OrdersView.changeStatus('${order.orderNumber}', this.value)">

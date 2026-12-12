@@ -447,6 +447,16 @@
           if (typeof DB.syncOrdersFromSupabase === "function") {
             await DB.syncOrdersFromSupabase();
           }
+          if (typeof DB.syncWaiterRequestsFromSupabase === "function") {
+            const freshCalls = await DB.syncWaiterRequestsFromSupabase();
+            if (Array.isArray(freshCalls) && freshCalls.length) {
+              playChime();
+              freshCalls.forEach((c) => showToast(`🔔 Table ${c.tableNumber} ne waiter bulaya hai!`, "primary"));
+              if (state.activePage === "orders" && window.OrdersView) window.OrdersView.render();
+              if (state.activePage === "tables" && window.TablesView) window.TablesView.render();
+              if (state.activePage === "dashboard" && window.Dashboard) window.Dashboard.render();
+            }
+          }
         } catch (e) { /* keep polling */ }
         const ordersNow = DB.getOrders();
         const signature = JSON.stringify(ordersNow.map((o) => [o.orderNumber, o.status]));
