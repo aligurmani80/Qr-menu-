@@ -460,10 +460,20 @@
             await DB.syncOrdersFromSupabase();
           }
           if (typeof DB.syncWaiterRequestsFromSupabase === "function") {
-            const freshCalls = await DB.syncWaiterRequestsFromSupabase();
-            if (Array.isArray(freshCalls) && freshCalls.length) {
-              playChime();
-              freshCalls.forEach((c) => showToast(`🔔 Table ${c.tableNumber} ne waiter bulaya hai!`, "primary"));
+            await DB.syncWaiterRequestsFromSupabase();
+          }
+          if (typeof DB.getWaiterCalls === "function") {
+            let waiterChanged = false;
+            DB.getWaiterCalls().forEach((c) => {
+              const cid = String(c.cloudId || c.id);
+              if (!seenWaiterCallIds.has(cid)) {
+                seenWaiterCallIds.add(cid);
+                waiterChanged = true;
+                playChime();
+                showToast(`🔔 Table ${c.tableNumber} ne waiter bulaya hai!`, "primary");
+              }
+            });
+            if (waiterChanged) {
               if (state.activePage === "orders" && window.OrdersView) window.OrdersView.render();
               if (state.activePage === "tables" && window.TablesView) window.TablesView.render();
               if (state.activePage === "dashboard" && window.Dashboard) window.Dashboard.render();
