@@ -5,13 +5,19 @@
   "use strict";
   if (document.getElementById("ks-support-btn")) return;
 
+  /* Page-specific options (menu.html lifts the button above the cart bar and
+     remembers its position separately). Defaults keep homepage behaviour. */
+  const KS_OPTS = window.KS_SUPPORT_OPTS || {};
+  const KS_BOTTOM = typeof KS_OPTS.bottom === "string" && KS_OPTS.bottom ? KS_OPTS.bottom : "16px";
+  const KS_Z = Number(KS_OPTS.zIndex) > 0 ? Number(KS_OPTS.zIndex) : 9998;
+
   const SUPABASE_URL = "https://oyqdbupgbfmjqvbdwxsm.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_vvtscVkny7MY3wPgdAFfzg_qvG0xjWX";
   const isAdmin = /\/admin\//.test(window.location.pathname);
 
   const style = document.createElement("style");
   style.textContent = [
-    "#ks-support-btn{position:fixed;left:16px;bottom:16px;z-index:9998;width:56px;height:56px;padding:0;border-radius:50%;background:#0f3d2e;color:#fff;border:0;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}",
+    "#ks-support-btn{position:fixed;left:16px;bottom:" + KS_BOTTOM + ";z-index:" + KS_Z + ";width:56px;height:56px;padding:0;border-radius:50%;background:#0f3d2e;color:#fff;border:0;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}",
   "#ks-support-btn:active{cursor:grabbing}",
   "#ks-support-btn svg{display:block;pointer-events:none}",
     "#ks-support-btn:hover{background:#14532d}",
@@ -89,7 +95,7 @@ btn.title = "Support / Shikayat";
     overlay.classList.remove("open");
   }
   // Floating button drag: position localStorage mein yaad rehti hai, click par form khulta hai.
-const POS_KEY = "ks-support-btn-pos";
+const POS_KEY = KS_OPTS.posKey || "ks-support-btn-pos";
 let drag = null;
 let suppressClick = false;
 const applyPos = (x, y) => {
