@@ -104,3 +104,15 @@
   const yearEl = document.getElementById("ks-year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 })();
+
+
+// 7. Promo bar close button
+(function () {
+  var bar = document.getElementById("ks-promo-bar");
+  var btn = document.getElementById("ks-promo-close");
+  if (bar && btn) {
+    btn.addEventListener("click", function () {
+      bar.hidden = true;
+    });
+  }
+})();
