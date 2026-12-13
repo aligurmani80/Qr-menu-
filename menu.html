@@ -409,13 +409,14 @@
   <div class="noscript">This menu needs JavaScript to load. Please enable JavaScript or ask our staff for a printed menu.</div>
 </noscript>
 
-  <!-- Floating WhatsApp + support buttons: homepage wala style, cart bar ke upar taake order button se na takrayein. -->
+  <!-- Floating WhatsApp + support buttons: homepage wala style. Support cart bar ke upar, WhatsApp service rail (Call Waiter/Floor Map/Request Bill) ke upar, taake kisi button se na takrayein. -->
   <style>
-    .ks-wa-float{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:60;width:58px;height:58px;padding:0;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;text-decoration:none}
+    .ks-wa-float{position:fixed;right:16px;bottom:calc(242px + env(safe-area-inset-bottom,0px));z-index:60;width:58px;height:58px;padding:0;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;text-decoration:none}
     .ks-wa-float:hover{background:#1DA851}
     .ks-wa-float:active{cursor:grabbing}
     .ks-wa-float svg{display:block;pointer-events:none}
     .ks-wa-float:focus-visible{outline:3px solid #0F2E1F;outline-offset:2px}
+    @media (min-width:640px){.ks-wa-float{bottom:calc(260px + env(safe-area-inset-bottom,0px))}}
   </style>
   <a class="ks-wa-float" id="ks-wa-float" href="https://wa.me/923161144038" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="WhatsApp par baat karein">
     <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2m0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24m4.52-6.17c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.47-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28"/></svg>
