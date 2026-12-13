@@ -11,7 +11,9 @@
 
   const style = document.createElement("style");
   style.textContent = [
-    "#ks-support-btn{position:fixed;left:16px;bottom:16px;z-index:9998;background:#0f3d2e;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 14px/1.2 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer}",
+    "#ks-support-btn{position:fixed;left:16px;bottom:16px;z-index:9998;width:56px;height:56px;padding:0;border-radius:50%;background:#0f3d2e;color:#fff;border:0;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}",
+  "#ks-support-btn:active{cursor:grabbing}",
+  "#ks-support-btn svg{display:block;pointer-events:none}",
     "#ks-support-btn:hover{background:#14532d}",
     "#ks-support-overlay{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}",
     "#ks-support-overlay.open{display:flex}",
@@ -32,7 +34,9 @@
   const btn = document.createElement("button");
   btn.id = "ks-support-btn";
   btn.type = "button";
-  btn.textContent = "Support / Shikayat";
+  btn.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="2" fill="currentColor" stroke="none"/><rect x="17" y="13" width="4" height="6" rx="2" fill="currentColor" stroke="none"/><circle cx="12" cy="11" r="3" fill="currentColor" stroke="none"/><path d="M19 19c0 1.8-1.4 2.8-3.2 2.8H13.5"/><circle cx="12.2" cy="21.8" r="1.1" fill="currentColor" stroke="none"/></svg>';
+btn.setAttribute("aria-label", "Support / Shikayat");
+btn.title = "Support / Shikayat";
   btn.setAttribute("aria-haspopup", "dialog");
   document.body.appendChild(btn);
 
@@ -84,7 +88,55 @@
   function closeForm() {
     overlay.classList.remove("open");
   }
-  btn.addEventListener("click", openForm);
+  // Floating button drag: position localStorage mein yaad rehti hai, click par form khulta hai.
+const POS_KEY = "ks-support-btn-pos";
+let drag = null;
+let suppressClick = false;
+const applyPos = (x, y) => {
+  const maxX = Math.max(0, window.innerWidth - btn.offsetWidth);
+  const maxY = Math.max(0, window.innerHeight - btn.offsetHeight);
+  btn.style.left = Math.min(Math.max(0, x), maxX) + "px";
+  btn.style.top = Math.min(Math.max(0, y), maxY) + "px";
+  btn.style.bottom = "auto";
+};
+try {
+  const saved = JSON.parse(localStorage.getItem(POS_KEY) || "null");
+  if (saved && typeof saved.x === "number" && typeof saved.y === "number") applyPos(saved.x, saved.y);
+} catch (e) {}
+btn.addEventListener("pointerdown", (e) => {
+  const r = btn.getBoundingClientRect();
+  drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, left: r.left, top: r.top, moved: false };
+  try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+});
+btn.addEventListener("pointermove", (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.startX;
+  const dy = e.clientY - drag.startY;
+  if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 6) return;
+  drag.moved = true;
+  applyPos(drag.left + dx, drag.top + dy);
+});
+const endDrag = (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (drag.moved) {
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 400);
+    const r = btn.getBoundingClientRect();
+    try { localStorage.setItem(POS_KEY, JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top) })); } catch (err) {}
+  }
+  drag = null;
+};
+btn.addEventListener("pointerup", endDrag);
+btn.addEventListener("pointercancel", endDrag);
+btn.addEventListener("click", () => {
+  if (suppressClick) { suppressClick = false; return; }
+  openForm();
+});
+window.addEventListener("resize", () => {
+  if (!btn.style.left) return;
+  const r = btn.getBoundingClientRect();
+  applyPos(r.left, r.top);
+});
   overlay.querySelector("#ks-sup-close").addEventListener("click", closeForm);
   overlay.addEventListener("click", (e) => { if (e.target === overlay) closeForm(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeForm(); });
