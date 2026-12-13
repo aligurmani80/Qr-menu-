@@ -67,7 +67,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/home.css?v=20261206c">
-  <script src="js/home.js?v=20261206c" defer></script>
+  <script src="js/home.js?v=20261213a" defer></script>
 </head>
 <body>
   <a class="ks-skip-link" href="#main-content">Skip to content</a>
@@ -604,9 +604,9 @@
         <div class="ks-contact-box ks-reveal" id="contact">
           <div>
             <p class="ks-eyebrow">Contact Us</p>
-            <h2 class="ks-section-title" style="font-size: 28px;">Talk to the KhanaScan Team</h2>
+            <h2 class="ks-section-title" style="font-size: 28px;">Demo ke liye rabta karein</h2>
             <p class="ks-section-desc" style="margin-bottom: 18px;">
-              Have questions about QR menus, table setup, or pricing plans for your restaurant? Call us directly or send us a message.
+              Apni details likh kar bhejein, hum jald rabta karke aap ko KhanaScan ka demo dein ge. QR menu, table setup aur pricing sab samjha dein ge.
             </p>
             <div class="ks-contact-direct">
               <div class="ks-contact-number-box">
@@ -621,12 +621,12 @@
           </div>
 
           <form class="ks-contact-form" id="ks-inquiry-form" novalidate>
-            <input class="ks-input" id="inq-name" type="text" placeholder="Your Name *" required aria-label="Your Name">
-            <input class="ks-input" id="inq-restaurant" type="text" placeholder="Restaurant Name *" required aria-label="Restaurant Name">
-            <input class="ks-input" id="inq-phone" type="tel" placeholder="Phone / WhatsApp Number *" required aria-label="Phone Number">
-            <input class="ks-input" id="inq-city" type="text" placeholder="City (e.g. Lahore)" aria-label="City">
-            <button class="ks-btn ks-btn--lime ks-input--full" type="submit">Contact Us →</button>
-            <p class="ks-form-status" id="ks-inquiry-status" role="status" hidden></p>
+            <input class="ks-input" id="inq-name" type="text" placeholder="Naam *" required maxlength="120" autocomplete="name" aria-label="Naam">
+            <input class="ks-input" id="inq-restaurant" type="text" placeholder="Restaurant ka naam *" required maxlength="120" autocomplete="organization" aria-label="Restaurant ka naam">
+            <input class="ks-input" id="inq-city" type="text" placeholder="Sheher *" required maxlength="80" autocomplete="address-level2" aria-label="Sheher">
+            <input class="ks-input" id="inq-phone" type="tel" placeholder="WhatsApp number *" required maxlength="20" autocomplete="tel" inputmode="tel" aria-label="WhatsApp number"><input class="ks-input ks-input--full" id="inq-tables" type="number" min="1" max="500" placeholder="Tables ki tadaad (optional)" aria-label="Tables ki tadaad (optional)"><input id="inq-website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0;">
+            <button class="ks-btn ks-btn--lime ks-input--full" type="submit">Demo ke liye rabta karein</button>
+            <p class="ks-form-status ks-input--full" id="ks-inquiry-status" role="status" hidden></p><a class="ks-btn ks-btn--lime ks-input--full" id="inq-wa-link" href="https://wa.me/923161144038" target="_blank" rel="noopener noreferrer" hidden>WhatsApp par bhi details bhejein</a>
           </form>
         </div>
       </div>
@@ -725,7 +725,7 @@
   </a>
 
   <style>
-#ks-wa-float{width:58px!important;height:58px!important;min-width:58px!important;border-radius:50%!important;padding:0!important;background:#25D366!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 6px 20px rgba(0,0,0,.35)!important;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;z-index:9999!important}
+#inq-wa-link[hidden]{display:none!important;} #ks-wa-float{width:58px!important;height:58px!important;min-width:58px!important;border-radius:50%!important;padding:0!important;background:#25D366!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 6px 20px rgba(0,0,0,.35)!important;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;z-index:9999!important}
 #ks-wa-float:active{cursor:grabbing}
 #ks-wa-float .ks-wa-label{display:none!important}
 #ks-wa-float .ks-wa-icon{display:flex;align-items:center;justify-content:center}
