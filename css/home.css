@@ -2034,7 +2034,7 @@ h1, h2, h3, h4, p, figure {
   .hero-highlight-title{font-size:13px}
   .hero-highlight-sub{font-size:11px;line-height:1.35}
   /* steps: horizontal swipe cards */
-  .steps-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:6px 2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .steps-track{display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:6px 2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .steps-track::-webkit-scrollbar{display:none}
   .step-arrow{display:none}
   .step-node{flex:0 0 78%;scroll-snap-align:start;background:var(--white);border:1px solid rgba(37,39,32,.1);border-radius:24px;padding:24px 22px;text-align:left;box-shadow:var(--shadow-card)}
