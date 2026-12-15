@@ -1696,7 +1696,8 @@ h1, h2, h3, h4, p, figure {
 }
 
 @media (max-width: 900px) {
-  .site-header {
+  .site-header,
+  .site-header.is-scrolled {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background-color: var(--ivory);
@@ -1747,26 +1748,103 @@ h1, h2, h3, h4, p, figure {
 }
 
 @media (max-width: 768px) {
-  .hero {
-    padding-block: 28px 52px;
+  .container {
+    width: 100%;
+    max-width: 1240px;
+    padding-inline: 18px;
   }
 
+  .section {
+    padding-block: 56px;
+  }
+
+  .hero {
+    padding-block: 24px 44px;
+  }
+
+  .hero-cta-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .hero-cta-row .btn,
+  .hero-cta-row .btn-lg {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px;
+    padding: 12px 20px;
+  }
+  .hero-cta-row .play-circle {
+    width: 34px;
+    height: 34px;
+  }
+  .hero-highlights {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding-top: 20px;
+  }
+
+  /* Clean Heading -> Text -> Image -> Button flow */
+  .about-grid,
+  .showcase-split-reverse {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .about-copy,
+  .showcase-copy {
+    order: 1;
+  }
+  .about-media,
+  .laptop-stage {
+    order: 2;
+  }
+  .about-copy .btn,
+  .showcase-copy .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px;
+  }
+
+  /* Equal-width single-column cards */
+  .steps-track {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
   .step-node {
-    flex: 0 1 calc(50% - 12px);
-    min-width: 160px;
+    flex: none;
+    width: 100%;
+    max-width: none;
+    background: var(--ivory);
+    border: 1px solid rgba(37, 39, 32, 0.08);
+    border-radius: var(--radius-md);
+    padding: 24px 20px;
+  }
+
+  .benefits-columns {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .benefit-col {
+    flex: none;
+    width: 100%;
+    padding: 24px 20px;
   }
 
   .phone-duo {
-    gap: 16px;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
   }
-  .phone-primary {
-    width: 214px;
-    height: 478px;
-  }
+  .phone-primary,
   .phone-secondary {
-    width: 200px;
-    height: 448px;
-    transform: translateY(14px);
+    width: min(260px, 100%);
+    height: auto;
+    aspect-ratio: 248 / 548;
+    transform: none;
   }
 
   .laptop-body {
@@ -1790,41 +1868,11 @@ h1, h2, h3, h4, p, figure {
     padding: 14px;
   }
   .mini-cards {
+    grid-template-columns: 1fr;
     gap: 10px;
   }
   .mini-card {
-    padding: 11px 12px;
-  }
-
-  .contact-shell {
-    padding: 34px 22px;
-  }
-}
-
-@media (max-width: 600px) {
-  .hero-highlights {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-
-  .steps-track {
-    flex-direction: column;
-    align-items: center;
-    gap: 22px;
-  }
-  .step-node {
-    flex: none;
-    width: 100%;
-    max-width: 340px;
-  }
-
-  .benefits-columns {
-    flex-direction: column;
-  }
-  .benefit-col {
-    flex: none;
-    width: 100%;
-    padding: 24px 20px;
+    padding: 12px 14px;
   }
 
   .video-stage {
@@ -1833,21 +1881,59 @@ h1, h2, h3, h4, p, figure {
     aspect-ratio: 5 / 4;
     min-height: 0;
   }
+  .video-scrim {
+    background: linear-gradient(180deg, rgba(24, 34, 17, 0.25) 0%, rgba(24, 34, 17, 0.84) 100%);
+  }
+
+  .pricing-card {
+    padding: 26px 20px;
+    min-width: 0;
+  }
+  .pricing-box {
+    margin-top: 0;
+    padding: 20px 18px;
+  }
+
+  .contact-shell {
+    padding: 28px 20px;
+    gap: 24px;
+  }
+  .contact-method {
+    padding: 16px 18px;
+    gap: 14px;
+  }
+
+  /* Keep floating Support button compact & clear of footer text */
+  #ks-support-btn {
+    width: 44px !important;
+    height: 44px !important;
+    left: 12px !important;
+    bottom: 12px !important;
+  }
+  .site-footer {
+    padding-top: 56px;
+    padding-bottom: 84px;
+  }
+  .footer-top {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .footer-bottom {
+    padding-bottom: 0;
+  }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 480px) {
   .brand-wordmark {
     font-size: clamp(21px, 6vw, 25px);
   }
 
   .hero-headline {
-    font-size: clamp(36px, 10.5vw, 46px);
+    font-size: clamp(34px, 10vw, 44px);
   }
 
-  .hero-cta-row .btn-lg {
-    padding: 14px 22px;
-    font-size: 14.5px;
-    min-height: 48px;
+  .section-title {
+    font-size: clamp(28px, 7.5vw, 36px);
   }
 
   .hero-photo-frame {
@@ -1886,26 +1972,6 @@ h1, h2, h3, h4, p, figure {
     font-size: 9px;
   }
 
-  .phone-duo {
-    flex-direction: column;
-    gap: 22px;
-  }
-  .phone-primary,
-  .phone-secondary {
-    width: min(248px, 76vw);
-    height: auto;
-    aspect-ratio: 248 / 548;
-    transform: none;
-  }
-
-  .mini-cards {
-    grid-template-columns: 1fr;
-  }
-
-  .contact-shell {
-    padding: 28px 18px;
-    gap: 28px;
-  }
   .contact-method {
     padding: 14px 16px;
     gap: 12px;
@@ -1922,20 +1988,8 @@ h1, h2, h3, h4, p, figure {
     white-space: nowrap;
   }
 
-  .pricing-card {
-    padding: 24px 16px;
-    min-width: 0;
-  }
-  .pricing-box {
-    padding: 20px 16px;
-  }
   .pricing-box .btn-lg {
     padding: 14px 16px;
     font-size: 14px;
-  }
-
-  .footer-top {
-    grid-template-columns: 1fr;
-    gap: 28px;
   }
 }
