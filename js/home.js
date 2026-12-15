@@ -255,3 +255,43 @@
     });
   }
 })();
+
+/* New mobile style: pricing plan toggle + steps dots */
+(function () {
+  var plans = {
+    basic: { kicker: "BASIC — CHHOTE RESTAURANTS KE LIYE", price: "Rs. 2,000", tables: "10 tables tak", mini: [["Standard", "Rs. 3,500", "30 tables"], ["Premium", "Rs. 5,000", "50 tables"]] },
+    standard: { kicker: "STANDARD — SAB SE POPULAR", price: "Rs. 3,500", tables: "30 tables tak", mini: [["Basic", "Rs. 2,000", "10 tables"], ["Premium", "Rs. 5,000", "50 tables"]] },
+    premium: { kicker: "PREMIUM — BARE RESTAURANTS KE LIYE", price: "Rs. 5,000", tables: "50 tables tak", mini: [["Basic", "Rs. 2,000", "10 tables"], ["Standard", "Rs. 3,500", "30 tables"]] }
+  };
+  var toggle = document.querySelector(".plan-toggle");
+  if (toggle) {
+    toggle.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-plan]");
+      if (!btn) return;
+      var p = plans[btn.dataset.plan];
+      if (!p) return;
+      toggle.querySelectorAll("button").forEach(function (b) {
+        b.classList.toggle("on", b === btn);
+        b.setAttribute("aria-selected", b === btn ? "true" : "false");
+      });
+      document.getElementById("pmc-kicker").textContent = p.kicker;
+      document.getElementById("pmc-price").textContent = p.price;
+      document.getElementById("pmc-tables").textContent = p.tables;
+      var mini = document.getElementById("plan-mini");
+      if (mini) mini.innerHTML = p.mini.map(function (m) {
+        return "<div>" + m[0] + "<strong>" + m[1] + "</strong><span>" + m[2] + "</span></div>";
+      }).join("");
+    });
+  }
+  var track = document.querySelector(".steps-track");
+  var dots = document.querySelectorAll(".steps-dots span");
+  if (track && dots.length) {
+    track.addEventListener("scroll", function () {
+      var card = track.querySelector(".step-node");
+      if (!card) return;
+      var i = Math.round(track.scrollLeft / (card.offsetWidth + 12));
+      i = Math.max(0, Math.min(dots.length - 1, i));
+      dots.forEach(function (d, j) { d.classList.toggle("on", j === i); });
+    }, { passive: true });
+  }
+})();

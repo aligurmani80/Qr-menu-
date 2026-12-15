@@ -2019,3 +2019,50 @@ h1, h2, h3, h4, p, figure {
   .demo-form{padding:22px 18px}
   .hero-trial-note{font-size:14.5px}
 }
+
+/* ===== New mobile responsive style (2026-12-15, user-approved preview) ===== */
+.trial-pill,.steps-dots,.plan-toggle,.plan-mobile-card,.plan-mini{display:none}
+@media (max-width:768px){
+  .site-footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  /* trial pill */
+  .trial-pill{display:inline-flex;align-items:center;gap:8px;background:var(--cream);color:var(--deep-olive);font-weight:700;font-size:12.5px;padding:8px 14px;border-radius:999px;margin-bottom:16px}
+  .trial-pill span{width:7px;height:7px;border-radius:50%;background:#25D366}
+  .hero-eyebrow{display:none}
+  /* hero highlights as 3 chips */
+  .hero-highlights{grid-template-columns:repeat(3,1fr);gap:8px}
+  .hero-highlight{background:var(--white);border:1px solid rgba(37,39,32,.1);border-radius:16px;padding:12px 6px;text-align:center}
+  .hero-highlight-title{font-size:13px}
+  .hero-highlight-sub{font-size:11px;line-height:1.35}
+  /* steps: horizontal swipe cards */
+  .steps-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:6px 2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .steps-track::-webkit-scrollbar{display:none}
+  .step-arrow{display:none}
+  .step-node{flex:0 0 78%;scroll-snap-align:start;background:var(--white);border:1px solid rgba(37,39,32,.1);border-radius:24px;padding:24px 22px;text-align:left;box-shadow:var(--shadow-card)}
+  .step-circle{width:64px;height:64px;margin-inline:0;margin-bottom:16px}
+  .steps-dots{display:flex;justify-content:center;gap:7px;margin-top:2px}
+  .steps-dots span{width:7px;height:7px;border-radius:50%;background:rgba(104,116,90,.35)}
+  .steps-dots span.on{background:var(--olive);width:20px;border-radius:99px}
+  /* benefits/features 2-column grid */
+  .benefits-columns{grid-template-columns:1fr 1fr;gap:12px}
+  .benefit-col{padding:20px 16px;border-radius:20px}
+  .benefit-col:last-child{grid-column:span 2}
+  .benefit-icon{width:44px;height:44px;margin-bottom:12px}
+  .benefit-col h3{font-size:20px}
+  .benefit-col p{font-size:13.5px;line-height:1.55}
+  /* pricing toggle + one big card */
+  .plan-list{display:none}
+  .plan-toggle{display:flex;background:var(--cream);border-radius:999px;padding:5px;margin-bottom:16px}
+  .plan-toggle button{flex:1;border:0;background:transparent;padding:11px 4px;border-radius:999px;font:inherit;font-weight:700;font-size:14px;color:var(--charcoal-muted);cursor:pointer}
+  .plan-toggle button.on{background:var(--deep-olive);color:#fff}
+  .plan-mobile-card{display:block;background:var(--deep-olive);color:#fff;border-radius:26px;padding:24px 22px;margin-bottom:12px}
+  .pmc-kicker{font-size:12px;font-weight:700;letter-spacing:.1em;opacity:.85}
+  .pmc-price{font-family:var(--font-serif);font-size:40px;font-weight:600;margin:8px 0 4px}
+  .pmc-price small{font-family:var(--font-sans);font-size:14px;font-weight:500;opacity:.8}
+  .pmc-ticks{list-style:none;margin:12px 0 0;padding:0}
+  .pmc-ticks li{font-size:14.5px;margin-top:9px;padding-left:24px;position:relative}
+  .pmc-ticks li::before{content:"✓";position:absolute;left:0;font-weight:700}
+  .pmc-btn{display:grid;place-items:center;height:52px;background:#fff;color:var(--deep-olive);font-weight:800;border-radius:999px;margin-top:20px}
+  .plan-mini{display:flex;gap:10px;margin-bottom:20px}
+  .plan-mini div{flex:1;background:var(--white);border:1px solid rgba(41,57,29,.16);border-radius:18px;padding:14px;text-align:center;font-size:13px;color:var(--charcoal-muted)}
+  .plan-mini strong{display:block;font-size:16px;color:var(--charcoal);margin:2px 0}
+}
