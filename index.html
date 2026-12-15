@@ -14,50 +14,28 @@
         var hasR = r !== null && r.trim() !== "";
         var hasTable = table !== null && table.trim() !== "";
         if (hasR || hasTable) {
-        window.location.replace("menu.html" + search + (window.location.hash || ""));
+          window.location.replace("menu.html" + search + (window.location.hash || ""));
         }
       } catch (e) {}
     })();
   </script>
-  <meta name="theme-color" content="#070907">
+  <meta name="theme-color" content="#F8F6F0">
   <meta name="robots" content="index, follow">
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CFMZXBQ66H"></script>
-  <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-CFMZXBQ66H');
-  </script>
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "KhanaScan",
-      "url": "https://khanascan.com/",
-      "logo": "https://khanascan.com/assets/favicon.png",
-      "description": "Smart QR digital menu and restaurant ordering system for restaurants, cafes and hotels in Pakistan.",
-      "telephone": "+92-311-1730444",
-      "areaServed": "PK",
-      "sameAs": ["https://www.tiktok.com/@khana.scan"]
-    }
-  </script>
-  <title>KhanaScan — Smart QR Digital Menu &amp; Restaurant Ordering System</title>
-  <meta name="description" content="KhanaScan is a smart QR code digital menu and restaurant ordering system in Pakistan. Customers scan the QR code, view the digital menu and place orders instantly — no waiting for a waiter. Affordable QR menu system for restaurants, cafes and hotels in Lahore and across Pakistan.">
-  <meta name="keywords" content="QR menu, digital menu, QR code menu, restaurant ordering system, smart QR menu, QR code ordering, digital menu Pakistan, QR menu Lahore, restaurant menu system, KhanaScan">
+  <title>KhanaScan — The Art of Modern Dining | QR Digital Menu &amp; Ordering</title>
+  <meta name="description" content="A digital menu and ordering experience designed for today's restaurants. KhanaScan connects guests, restaurant staff, and kitchen operations through a simple QR-based menu.">
   <link rel="canonical" href="https://khanascan.com/">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://khanascan.com/">
-  <meta property="og:title" content="KhanaScan — Your Restaurant. Smarter Ordering. Zero Friction.">
-  <meta property="og:description" content="Smart QR digital menus, dine-in & takeaway ordering, real-time kitchen display, waiter calls and restaurant management for restaurants in Pakistan.">
+  <meta property="og:title" content="KhanaScan — The Art of Modern Dining">
+  <meta property="og:description" content="A digital menu and ordering experience designed for today's restaurants.">
   <meta property="og:image" content="https://khanascan.com/assets/home-hero-bg.jpg">
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="KhanaScan — Smart QR Digital Menu &amp; Ordering">
-  <meta name="twitter:description" content="KhanaScan — smart QR digital menu and ordering system for restaurants in Pakistan. QR menus, real-time orders and kitchen display, with no app download.">
+  <meta name="twitter:title" content="KhanaScan — The Art of Modern Dining">
+  <meta name="twitter:description" content="A digital menu and ordering experience designed for today's restaurants.">
 
   <link rel="icon" type="image/png" href="favicon.png" sizes="64x64">
   <link rel="icon" type="image/png" href="assets/favicon.png" sizes="64x64">
@@ -65,684 +43,567 @@
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/home.css?v=20261213c">
-  <script src="js/home.js?v=20261213b" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/home.css?v=20261215c">
+  <script src="js/home.js?v=20261215c" defer></script>
 </head>
 <body>
-  <a class="ks-skip-link" href="#main-content">Skip to content</a> <!-- Promo bar: 7 din free trial --> <div class="ks-promo-bar" id="ks-promo-bar"><a class="ks-promo-link" href="#pricing">🎉 7 DIN FREE TRIAL — Har plan ke saath! Pehle istemal karein, phir fees dein.</a><button class="ks-promo-close" id="ks-promo-close" type="button" aria-label="Promo bar band karein">&times;</button></div>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- 1. NAVIGATION BAR -->
-  <header class="ks-header">
-    <div class="ks-wrap ks-header-inner">
-      <a class="ks-brand" href="#top" aria-label="KhanaScan Home">
-        <span class="ks-brand-mark">
-          <img src="assets/logo.jpg" alt="KhanaScan Logo" width="38" height="38">
-        </span>
-        <span>KhanaScan</span>
+  <!-- ==================== SECTION 01: NAVIGATION ==================== -->
+  <header class="site-header" id="site-header">
+    <div class="container nav-shell">
+      <a class="brand" href="#home" aria-label="KhanaScan home">
+        <picture class="brand-mark">
+          <source srcset="assets/logo-mark-transparent.webp" type="image/webp">
+          <img src="assets/logo-mark-transparent.png" alt="KhanaScan logo" width="46" height="46" decoding="async">
+        </picture>
+        <span class="brand-wordmark">KhanaScan</span>
       </a>
 
-      <nav class="ks-nav" aria-label="Primary Navigation">
-        <a href="#top" class="is-active">Home</a>
-        <a href="#features">Features</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#contact">Contact</a>
-      </nav>
-
-      <button class="ks-menu-toggle" id="ks-menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="ks-mobile-drawer">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu">
+        <span></span><span></span><span></span>
       </button>
-    </div>
 
-    <div class="ks-mobile-drawer" id="ks-mobile-drawer">
-      <div class="ks-mobile-links">
-        <a href="#top">Home</a>
-        <a href="#features">Features</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#contact">Contact</a>
-      </div>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link is-active" href="#home">Home</a></li>
+          <li><a class="nav-link" href="#features">Features</a></li>
+          <li><a class="nav-link" href="#how-it-works">How It Works</a></li>
+          <li><a class="nav-link" href="#pricing">Pricing</a></li>
+          <li><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+        <a class="btn btn-primary nav-cta" href="https://wa.me/923161144038?text=Hi%20KhanaScan%2C%20I%20would%20like%20to%20get%20a%20demo." target="_blank" rel="noopener noreferrer">
+          <span>Get a Demo</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </nav>
     </div>
   </header>
 
-  <main id="main-content">
-    <!-- 2 & 3. CINEMATIC HERO + QR STAND & SMARTPHONE MOCKUP -->
-    <section class="ks-hero" id="top">
-      <div class="ks-hero-bg" aria-hidden="true"></div>
-      <div class="ks-hero-glow" aria-hidden="true"></div>
+  <main id="main">
 
-      <div class="ks-wrap ks-hero-grid">
-        <div>
-          <div class="ks-pill-badge">
-            <span class="ks-pill-dot" aria-hidden="true"></span>
-            <span>Smart Restaurant Technology</span>
-          </div>
-          <h1 class="ks-hero-title">
-            Your Restaurant.<br>
-            Smarter Ordering.<br>
-            <span class="ks-hero-accent">Zero Friction.</span>
+    <!-- ==================== SECTION 02: CINEMATIC HERO ==================== -->
+    <section class="hero" id="home" aria-label="KhanaScan hero">
+      <div class="container hero-grid">
+        <div class="hero-editorial">
+          <p class="eyebrow eyebrow-left-line hero-eyebrow">QR Digital Menu &amp; Table Ordering</p>
+
+          <h1 class="hero-headline">
+            The Art of<br>
+            <span class="hero-headline-accent">Modern Dining</span>
           </h1>
-          <p class="ks-hero-desc">
-            Turn every restaurant table into a seamless digital ordering experience with QR menus, real-time orders, and smarter restaurant management.<br><strong class="ks-hero-trial">7 din free trial available hai</strong>
+
+          <p class="hero-description">
+            A digital menu and ordering experience designed for today&rsquo;s restaurants. Guests scan, browse, and order from their table while your kitchen and staff stay in sync.
           </p>
-          <div class="ks-hero-actions">
-            <a class="ks-btn ks-btn--lime" href="#features">
-              <span>Explore Features</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+
+          <div class="hero-cta-row">
+            <a class="btn btn-primary btn-lg" href="#menu-preview">
+              <span>Explore the Experience</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </a>
-            <a class="ks-btn ks-btn--glass" href="#demo-video" onclick="setTimeout(function(){var v=document.getElementById('ksDemoVideo');if(v){v.play();}},700)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"></circle><polygon points="10,8 16,12 10,16"></polygon></svg>
+            <a class="btn btn-ghost-play btn-lg" href="#video">
+              <span class="play-circle" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+              </span>
               <span>Watch Demo</span>
             </a>
           </div>
+
+          <div class="hero-highlights" aria-label="Platform capabilities">
+            <div class="hero-highlight">
+              <span class="hero-highlight-title">Instant QR</span>
+              <span class="hero-highlight-sub">Works in any mobile browser</span>
+            </div>
+            <div class="hero-highlight">
+              <span class="hero-highlight-title">Dine-In &amp; Takeaway</span>
+              <span class="hero-highlight-sub">Waiter call &amp; bill request</span>
+            </div>
+            <div class="hero-highlight">
+              <span class="hero-highlight-title">Live Sync</span>
+              <span class="hero-highlight-sub">Direct to kitchen &amp; admin</span>
+            </div>
+          </div>
         </div>
 
-        <div class="ks-hero-visual" aria-label="KhanaScan table QR stand and mobile digital menu preview">
-          <!-- QR Table Stand -->
-          <div class="ks-qr-stand">
-            <div class="ks-stand-brand">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#62bd09" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"></path></svg>
-              <span>KhanaScan</span>
-            </div>
-            <div class="ks-stand-qr-box">
-              <svg width="112" height="112" viewBox="0 0 36 36" fill="#111511" aria-label="Sample Table QR Code">
-                <rect x="2" y="2" width="10" height="10" rx="1.5" fill="none" stroke="#111511" stroke-width="2.2"></rect>
-                <rect x="5" y="5" width="4" height="4" rx="0.5"></rect>
-                <rect x="24" y="2" width="10" height="10" rx="1.5" fill="none" stroke="#111511" stroke-width="2.2"></rect>
-                <rect x="27" y="5" width="4" height="4" rx="0.5"></rect>
-                <rect x="2" y="24" width="10" height="10" rx="1.5" fill="none" stroke="#111511" stroke-width="2.2"></rect>
-                <rect x="5" y="27" width="4" height="4" rx="0.5"></rect>
-                <rect x="15" y="3" width="3" height="3"></rect>
-                <rect x="19" y="7" width="3" height="3"></rect>
-                <rect x="15" y="11" width="6" height="3"></rect>
-                <rect x="3" y="15" width="3" height="6"></rect>
-                <rect x="9" y="16" width="4" height="3"></rect>
-                <rect x="16" y="16" width="4" height="4" fill="#62bd09"></rect>
-                <rect x="22" y="15" width="4" height="3"></rect>
-                <rect x="29" y="15" width="5" height="4"></rect>
-                <rect x="15" y="23" width="3" height="5"></rect>
-                <rect x="20" y="22" width="5" height="3"></rect>
-                <rect x="28" y="22" width="5" height="5"></rect>
-                <rect x="19" y="29" width="4" height="5"></rect>
-                <rect x="25" y="30" width="8" height="4"></rect>
-              </svg>
-            </div>
-            <p class="ks-stand-caption">Scan for Digital Menu</p>
-            <p class="ks-stand-sub">Table 05 &middot; Instant Access</p>
-          </div>
+        <div class="hero-stage">
+          <div class="hero-photo-frame">
+            <picture>
+              <source srcset="assets/home-hero-bg.webp" type="image/webp">
+              <img src="assets/home-hero-bg.jpg" alt="Warmly lit luxury restaurant dining table" width="1376" height="768" fetchpriority="high" decoding="async">
+            </picture>
+            <div class="hero-photo-vignette" aria-hidden="true"></div>
 
-          <!-- Smartphone Mockup -->
-          <div class="ks-phone">
-            <div class="ks-phone-screen">
-              <div class="ks-phone-notch" aria-hidden="true"></div>
-              <div class="ks-phone-topbar">
-                <span class="ks-phone-brand">KhanaScan</span>
-                <span class="ks-phone-table-pill">Table 5</span>
-              </div>
-              <div class="ks-phone-banner">
-                <img src="assets/chicken-tikka-pizza.jpg" alt="Freshly baked pizza dish preview" loading="eager">
-              </div>
-              <div class="ks-phone-cats">
-                <span class="ks-phone-cat is-active">All</span>
-                <span class="ks-phone-cat">Pizza</span>
-                <span class="ks-phone-cat">Burgers</span>
-                <span class="ks-phone-cat">Drinks</span>
-              </div>
-              <div class="ks-phone-items">
-                <div class="ks-phone-item">
-                  <img src="assets/chicken-tikka-pizza.jpg" alt="Chicken Tikka Pizza">
-                  <div>
-                    <div class="ks-phone-item-name">Chicken Tikka Pizza</div>
-                    <div class="ks-phone-item-price">Rs. 1,200</div>
+            <!-- Prominent Tabletop QR Standee -->
+            <div class="qr-standee" aria-label="KhanaScan table QR menu stand">
+              <div class="qr-standee-frame">
+                <div class="qr-standee-screen">
+                  <div class="qr-standee-brand">
+                    <picture>
+                      <source srcset="assets/logo-mark-transparent.webp" type="image/webp">
+                      <img src="assets/logo-mark-transparent.png" alt="KhanaScan" width="48" height="48" decoding="async">
+                    </picture>
+                    <span>KhanaScan</span>
                   </div>
-                  <span class="ks-phone-add">+</span>
-                </div>
-                <div class="ks-phone-item">
-                  <img src="assets/zinger-burger.jpg" alt="Crispy Zinger Burger">
-                  <div>
-                    <div class="ks-phone-item-name">Crispy Zinger Burger</div>
-                    <div class="ks-phone-item-price">Rs. 650</div>
-                  </div>
-                  <span class="ks-phone-add">+</span>
-                </div>
-                <div class="ks-phone-item">
-                  <img src="assets/mint-lassi.jpg" alt="Fresh Mint Lassi">
-                  <div>
-                    <div class="ks-phone-item-name">Fresh Mint Lassi</div>
-                    <div class="ks-phone-item-price">Rs. 320</div>
-                  </div>
-                  <span class="ks-phone-add">+</span>
-                </div>
-              </div>
-              <div class="ks-phone-cta">View Cart &middot; Place Order</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. NINE-FEATURE NAVIGATION STRIP -->
-    <section class="ks-feature-strip-wrap" id="features" aria-label="Core Features">
-      <div class="ks-wrap">
-        <div class="ks-feature-strip ks-reveal">
-          <a class="ks-strip-item" href="#how-it-works">
-            <span class="ks-strip-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM19 19h2v2h-2zM14 20h3"></path></svg></span>
-            <span class="ks-strip-label">QR Digital Menu</span>
-          </a>
-          <a class="ks-strip-item" href="#dashboard-preview">
-            <span class="ks-strip-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"></rect><path d="M8 21h8M12 18v3"></path></svg></span>
-            <span class="ks-strip-label">Smart Table Management</span>
-          </a>
-          <a class="ks-strip-item" href="#customer-experience">
-            <span class="ks-strip-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 7V4"></path></svg></span>
-            <span class="ks-strip-label">Dine-in Ordering</span>
-          </a>
-          <a class="ks-strip-item" href="#customer-experience">
-            <span class="ks-strip-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8h12l-1 12H7Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg></span>
-            <span class="ks-strip-label">Takeaway Orders</span>
-          </a>
-          <a class="ks-strip-item" href="#customer-experience">
-            <span class="ks-strip-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg></span>
-            <span class="ks-strip-label">Real-time Order Tracking</span>
-          </a>
-          <a class="ks-strip-item" href="#customer-experience">
-            <span class="ks-strip-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 5v3"></path></svg></span>
-            <span class="ks-strip-label">Call Waiter</span>
-          </a>
-          <a class="ks-strip-item" href="#customer-experience">
-            <span class="ks-strip-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"></path><path d="M9 8h6M9 12h6"></path></svg></span>
-            <span class="ks-strip-label">Request Bill</span>
-          </a>
-          <a class="ks-strip-item" href="#dashboard-preview">
-            <span class="ks-strip-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span>
-            <span class="ks-strip-label">Restaurant Dashboard</span>
-          </a>
-          <a class="ks-strip-item" href="#why-khanascan">
-            <span class="ks-strip-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.5 5.8 21 7 14 2 9.3 9 8.5 12 2"></polygon></svg></span>
-            <span class="ks-strip-label">Customer Feedback</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. HOW IT WORKS -->
-    <section class="ks-how" id="how-it-works">
-      <div class="ks-wrap ks-how-grid">
-        <div class="ks-reveal">
-          <p class="ks-eyebrow">How It Works</p>
-          <h2 class="ks-section-title">Simple. Fast.<br>Powerful.</h2>
-          <p class="ks-section-desc">
-            Get started in just 3 simple steps and transform your restaurant table service.
-          </p>
-          <a class="ks-btn ks-btn--lime" href="#customer-experience">
-            <span>See It In Action</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-          </a>
-        </div>
-
-        <div class="ks-steps-row ks-reveal">
-          <article class="ks-step-card">
-            <span class="ks-step-num">1</span>
-            <div class="ks-step-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-            </div>
-            <h3 class="ks-step-title">Create Your Restaurant Menu</h3>
-          </article>
-
-          <div class="ks-step-arrow" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-          </div>
-
-          <article class="ks-step-card">
-            <span class="ks-step-num">2</span>
-            <div class="ks-step-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM19 19h2v2h-2zM14 20h3"></path></svg>
-            </div>
-            <h3 class="ks-step-title">Generate and Place QR Codes</h3>
-          </article>
-
-          <div class="ks-step-arrow" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-          </div>
-
-          <article class="ks-step-card">
-            <span class="ks-step-num">3</span>
-            <div class="ks-step-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-            </div>
-            <h3 class="ks-step-title">Let Customers Scan, Browse &amp; Order</h3>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6 & 7. CUSTOMER MOBILE SHOWCASE + RESTAURANT DASHBOARD PREVIEW -->
-    <section class="ks-showcase" id="customer-experience">
-      <div class="ks-wrap">
-        <div class="ks-showcase-top">
-          <div class="ks-reveal">
-            <div class="ks-phone ks-phone--tilted" aria-label="Customer mobile menu showcase">
-              <div class="ks-phone-screen">
-                <div class="ks-phone-notch" aria-hidden="true"></div>
-                <div class="ks-phone-topbar">
-                  <span class="ks-phone-brand">KhanaScan</span>
-                  <span class="ks-phone-table-pill">Dine-in</span>
-                </div>
-                <div class="ks-phone-banner">
-                  <img src="assets/chicken-alfredo-pasta.jpg" alt="Chicken Alfredo Pasta" loading="lazy">
-                </div>
-                <div class="ks-phone-items" style="padding-top: 10px;">
-                  <div class="ks-phone-item">
-                    <img src="assets/chicken-karahi.jpg" alt="Chicken Karahi" loading="lazy">
-                    <div>
-                      <div class="ks-phone-item-name">Chicken Karahi</div>
-                      <div class="ks-phone-item-price">Rs. 1,650</div>
-                    </div>
-                    <span class="ks-phone-add">+</span>
-                  </div>
-                  <div class="ks-phone-item">
-                    <img src="assets/beef-biryani.jpg" alt="Beef Biryani" loading="lazy">
-                    <div>
-                      <div class="ks-phone-item-name">Special Beef Biryani</div>
-                      <div class="ks-phone-item-price">Rs. 580</div>
-                    </div>
-                    <span class="ks-phone-add">+</span>
-                  </div>
-                </div>
-                <div class="ks-phone-cta">Track Live Order Status</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="ks-reveal">
-            <p class="ks-eyebrow">Better Experience</p>
-            <h2 class="ks-section-title">Delicious Food<br>Just a Scan Away</h2>
-            <p class="ks-section-desc">
-              Your customers can browse the full menu, customize dine-in or takeaway orders, call a waiter, request the bill, and track order updates in real-time.
-            </p>
-            <ul class="ks-check-list">
-              <li>
-                <span class="ks-check-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
-                <span>Clean Mobile Menu Interface — No App Download</span>
-              </li>
-              <li>
-                <span class="ks-check-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
-                <span>Automatic Table Locking via QR Code</span>
-              </li>
-              <li>
-                <span class="ks-check-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
-                <span>Instant Live Order Updates &amp; Guest Feedback</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- 7. RESTAURANT DASHBOARD PREVIEW -->
-        <div class="ks-dashboard-card ks-reveal" id="dashboard-preview">
-          <div class="ks-dash-head">
-            <div class="ks-dash-title">
-              <span class="ks-brand-mark" style="width: 28px; height: 28px; border-radius: 8px;" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-              </span>
-              <span>Restaurant Dashboard</span>
-            </div>
-            <span class="ks-dash-pill">Interface Preview</span>
-          </div>
-
-          <div class="ks-dash-body">
-            <aside class="ks-dash-sidebar" aria-label="Dashboard navigation preview">
-              <div class="ks-dash-nav-item is-active">Dashboard</div>
-              <div class="ks-dash-nav-item">Live Orders</div>
-              <div class="ks-dash-nav-item">Kitchen (KDS)</div>
-              <div class="ks-dash-nav-item">Dishes &amp; Menu</div>
-              <div class="ks-dash-nav-item">Tables &amp; QR</div>
-              <div class="ks-dash-nav-item">Settings</div>
-            </aside>
-
-            <div class="ks-dash-main">
-              <div class="ks-dash-kpis">
-                <div class="ks-dash-kpi">
-                  <div class="ks-dash-kpi-label">Live Order Sync</div>
-                  <div class="ks-dash-kpi-val">Real-Time</div>
-                </div>
-                <div class="ks-dash-kpi">
-                  <div class="ks-dash-kpi-label">Table QR Codes</div>
-                  <div class="ks-dash-kpi-val">Instant Print</div>
-                </div>
-                <div class="ks-dash-kpi">
-                  <div class="ks-dash-kpi-label">Kitchen Display</div>
-                  <div class="ks-dash-kpi-val">KDS Ready</div>
-                </div>
-              </div>
-
-              <div class="ks-dash-charts">
-                <div class="ks-dash-panel">
-                  <div class="ks-dash-panel-title">Orders Flow Overview</div>
-                  <svg viewBox="0 0 360 110" width="100%" height="105" aria-label="Orders activity chart illustration">
-                    <defs>
-                      <linearGradient id="ksChartFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#84e818" stop-opacity="0.38"></stop>
-                        <stop offset="100%" stop-color="#84e818" stop-opacity="0.02"></stop>
-                      </linearGradient>
-                    </defs>
-                    <path d="M10 92 L65 76 L120 82 L175 56 L230 62 L285 30 L345 42 L345 104 L10 104 Z" fill="url(#ksChartFill)"></path>
-                    <path d="M10 92 L65 76 L120 82 L175 56 L230 62 L285 30 L345 42" fill="none" stroke="#62bd09" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
-                    <circle cx="285" cy="30" r="5" fill="#111511" stroke="#84e818" stroke-width="2.5"></circle>
-                  </svg>
-                </div>
-
-                <div class="ks-dash-panel">
-                  <div class="ks-dash-panel-title">Supported Order Modes</div>
-                  <div class="ks-donut-wrap">
-                    <svg width="86" height="86" viewBox="0 0 36 36" aria-hidden="true">
-                      <circle cx="18" cy="18" r="14" fill="none" stroke="#e9ede7" stroke-width="5"></circle>
-                      <circle cx="18" cy="18" r="14" fill="none" stroke="#84e818" stroke-width="5" stroke-dasharray="56 88" stroke-linecap="round" transform="rotate(-90 18 18)"></circle>
-                      <circle cx="18" cy="18" r="14" fill="none" stroke="#111511" stroke-width="5" stroke-dasharray="28 88" stroke-dashoffset="-58" stroke-linecap="round" transform="rotate(-90 18 18)"></circle>
+                  <div class="qr-standee-code" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" width="124" height="124" fill="#252720" shape-rendering="crispEdges">
+                      <path d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zm18-4h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zm8-26h2v2h-2V2zm4 0h2v4h-2V2zm2 2h2v2h-2V4zm-6 4h4v2h-4V8zm4 2h2v4h-2v-4zm-8 4h2v2h-2v-2zm4 2h4v2h-4v-2zm6-4h2v4h-2v-4zM2 14h4v2H2v-2zm6 0h2v4H8v-4zm4 2h2v2h-2v-2zm4-2h4v2h-4v-2zm6 2h4v2h-4v-2zm6-2h6v2h-6v-2zm-2 4h2v4h-2v-4zm4 0h4v2h-4v-2zM4 18h2v4H4v-4zm6 2h4v2h-4v-2zm6-2h2v4h-2v-4zm4 2h4v2h-4v-2zm-4 4h2v4h-2v-4zm4 0h2v2h-2v-2zm4-2h2v6h-2v-6zm4 2h4v2h-4v-2zm-14 4h4v2h-4v-2zm6 2h2v4h-2v-4zm4-2h2v2h-2v-2zm4 2h4v4h-4v-4zm-8 2h2v2h-2v-2zm12 0h2v2h-2v-2z"/>
                     </svg>
-                    <div class="ks-donut-legend">
-                      <div class="ks-legend-row"><span class="ks-legend-dot" style="background: #84e818;"></span><span>Dine-in (QR)</span></div>
-                      <div class="ks-legend-row"><span class="ks-legend-dot" style="background: #111511;"></span><span>Takeaway</span></div>
-                    </div>
                   </div>
+                  <p class="qr-standee-caption">SCAN FOR MENU</p>
                 </div>
               </div>
+              <div class="qr-standee-stand" aria-hidden="true"></div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 8. WHY CHOOSE KHANASCAN -->
-    <section class="ks-why" id="why-khanascan">
-      <div class="ks-wrap ks-why-grid">
-        <div class="ks-why-intro ks-reveal">
-          <div class="ks-why-photo-wrap">
-            <img class="ks-why-photo" src="assets/chicken-karahi.jpg" alt="Freshly prepared restaurant dish" loading="lazy">
+    <!-- ==================== SECTION 03: ABOUT KHANASCAN ==================== -->
+    <section class="about section" id="features" aria-labelledby="about-title">
+      <div class="container about-grid">
+        <div class="about-media" data-reveal>
+          <div class="about-photo-wrap">
+            <picture>
+              <source srcset="assets/about-plated-dish.webp" type="image/webp">
+              <img src="assets/about-plated-dish.webp" alt="Signature restaurant dish plated on warm ceramic tableware" width="1080" height="720" loading="lazy" decoding="async">
+            </picture>
           </div>
-          <div>
-            <p class="ks-eyebrow">Why Choose KhanaScan?</p>
-            <h2 class="ks-section-title">A Smarter Solution for Modern Restaurants</h2>
-            <p class="ks-section-desc">
-              Boost your hospitality with fast digital ordering, instant kitchen visibility, and effortless menu updates.
+        </div>
+
+        <div class="about-copy" data-reveal>
+          <p class="eyebrow eyebrow-left-line">ABOUT KHANASCAN</p>
+          <h2 class="section-title" id="about-title">More Than a Digital Menu.</h2>
+          <p class="section-lead">
+            KhanaScan connects guests, restaurant staff and kitchen operations through a simple QR-based menu and ordering experience.
+          </p>
+
+          <ul class="check-list">
+            <li>
+              <span class="check-badge" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span>Instant QR Menu Access in Any Browser</span>
+            </li>
+            <li>
+              <span class="check-badge" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span>Easy Table Ordering, Waiter Call &amp; Bill Request</span>
+            </li>
+            <li>
+              <span class="check-badge" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span>Live Order Management &amp; Kitchen Display</span>
+            </li>
+          </ul>
+
+          <a class="btn btn-outline btn-lg" href="#how-it-works">
+            <span>Discover How It Works</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 04: HOW IT WORKS ==================== -->
+    <section class="how section section-cream" id="how-it-works" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-header-center" data-reveal>
+          <p class="eyebrow eyebrow-lined">HOW IT WORKS</p>
+          <h2 class="section-title" id="how-title">Simple. Fast. Effective.</h2>
+          <p class="section-lead section-lead-center">
+            From scanning the table QR code to live kitchen preparation in five effortless steps.
+          </p>
+        </div>
+
+        <ol class="steps-track" data-reveal>
+          <li class="step-node">
+            <div class="step-circle" aria-hidden="true">
+              <span class="step-num">01</span>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 19h2v2h-2zM14 20h3"/></svg>
+            </div>
+            <h3>Scan QR Code</h3>
+            <p>Guests scan the table QR with their smartphone camera.</p>
+          </li>
+
+          <li class="step-arrow" aria-hidden="true">
+            <svg width="28" height="14" viewBox="0 0 28 14" fill="none"><path d="M1 7h25M21 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </li>
+
+          <li class="step-node">
+            <div class="step-circle" aria-hidden="true">
+              <span class="step-num">02</span>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 18h16M5 18a7 7 0 0 1 14 0"/><path d="M12 6v2M9 18h6"/></svg>
+            </div>
+            <h3>Browse Menu</h3>
+            <p>Explore categories, dish photos, prices, and active deals.</p>
+          </li>
+
+          <li class="step-arrow" aria-hidden="true">
+            <svg width="28" height="14" viewBox="0 0 28 14" fill="none"><path d="M1 7h25M21 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </li>
+
+          <li class="step-node">
+            <div class="step-circle" aria-hidden="true">
+              <span class="step-num">03</span>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 10.5a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6.5"/></svg>
+            </div>
+            <h3>Add to Cart</h3>
+            <p>Select dishes, quantities, and dine-in or takeaway mode.</p>
+          </li>
+
+          <li class="step-arrow" aria-hidden="true">
+            <svg width="28" height="14" viewBox="0 0 28 14" fill="none"><path d="M1 7h25M21 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </li>
+
+          <li class="step-node">
+            <div class="step-circle" aria-hidden="true">
+              <span class="step-num">04</span>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><polyline points="8.5 12.5 11 15 16 9.5"/></svg>
+            </div>
+            <h3>Place Order</h3>
+            <p>Confirm the order directly from the table in seconds.</p>
+          </li>
+
+          <li class="step-arrow" aria-hidden="true">
+            <svg width="28" height="14" viewBox="0 0 28 14" fill="none"><path d="M1 7h25M21 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </li>
+
+          <li class="step-node">
+            <div class="step-circle" aria-hidden="true">
+              <span class="step-num">05</span>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20h16M6 16V9M12 16V5M18 16v-4"/></svg>
+            </div>
+            <h3>Order Reaches Restaurant</h3>
+            <p>Appears live in the admin portal and kitchen display.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 05: MENU PREVIEW ==================== -->
+    <section class="menu-showcase section" id="menu-preview" aria-labelledby="menu-title">
+      <div class="container showcase-split">
+        <div class="showcase-copy" data-reveal>
+          <p class="eyebrow eyebrow-left-line">MENU PREVIEW</p>
+          <h2 class="section-title" id="menu-title">A Beautiful Menu Experience</h2>
+          <p class="section-lead">
+            Let your guests explore food categories, rich dish photography, and a smooth cart experience right from their table — without downloading any app.
+          </p>
+
+          <ul class="check-list">
+            <li>
+              <span class="check-badge" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span>Category Pills, Search &amp; Popular Dishes</span>
+            </li>
+            <li>
+              <span class="check-badge" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span>Table-Locked QR Context &amp; Persistent Cart Bar</span>
+            </li>
+            <li>
+              <span class="check-badge" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span>One-Tap Call Waiter &amp; Request Bill</span>
+            </li>
+          </ul>
+
+          <a class="btn btn-primary btn-lg" href="menu.html?table=5" target="_blank" rel="noopener">
+            <span>View Menu Demo</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <div class="menu-devices-stage" data-reveal>
+          <div class="phone-duo">
+            <figure class="phone-frame phone-primary">
+              <div class="phone-notch" aria-hidden="true"></div>
+              <picture>
+                <source srcset="assets/menu-demo-mobile.webp" type="image/webp">
+                <img src="assets/menu-demo-mobile.jpg" alt="KhanaScan customer mobile menu showing categories and dishes" width="445" height="1024" loading="lazy" decoding="async">
+              </picture>
+            </figure>
+            <figure class="phone-frame phone-secondary">
+              <div class="phone-notch" aria-hidden="true"></div>
+              <picture>
+                <source srcset="assets/menu-demo-mobile-cart.webp" type="image/webp">
+                <img src="assets/menu-demo-mobile-cart.jpg" alt="KhanaScan customer mobile menu showing dish list, active cart bar, and table service buttons" width="445" height="1024" loading="lazy" decoding="async">
+              </picture>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 06: RESTAURANT MANAGEMENT ==================== -->
+    <section class="dashboard-showcase section section-cream" id="management" aria-labelledby="admin-title">
+      <div class="container showcase-split showcase-split-reverse">
+        <div class="laptop-stage" data-reveal>
+          <div class="laptop-mockup" aria-label="KhanaScan Admin Dashboard module preview">
+            <div class="laptop-bezel">
+              <div class="laptop-topbar">
+                <div class="laptop-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="laptop-url">KhanaScan Admin Management Portal</span>
+              </div>
+              <div class="laptop-body">
+                <aside class="mini-sidebar" aria-label="Dashboard modules">
+                  <div class="mini-brand">
+                    <img src="assets/logo-mark-transparent.png" alt="" width="24" height="24" loading="lazy">
+                    <span>KhanaScan</span>
+                  </div>
+                  <button type="button" class="mini-nav-btn is-active" data-admin-tab="orders">Live Orders</button>
+                  <button type="button" class="mini-nav-btn" data-admin-tab="kitchen">Kitchen (KDS)</button>
+                  <button type="button" class="mini-nav-btn" data-admin-tab="menu">Dishes &amp; Menu</button>
+                  <button type="button" class="mini-nav-btn" data-admin-tab="tables">Tables &amp; QR</button>
+                  <button type="button" class="mini-nav-btn" data-admin-tab="deals">Offers &amp; Deals</button>
+                  <button type="button" class="mini-nav-btn" data-admin-tab="reports">Staff &amp; Reports</button>
+                </aside>
+                <div class="mini-main" id="admin-preview-panel">
+                  <!-- Populated by js/home.js -->
+                </div>
+              </div>
+            </div>
+            <div class="laptop-base" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="showcase-copy" data-reveal>
+          <p class="eyebrow eyebrow-left-line">RESTAURANT MANAGEMENT</p>
+          <h2 class="section-title" id="admin-title">Powerful Dashboard at Your Fingertips</h2>
+          <p class="section-lead">
+            Manage live orders, kitchen preparation, menu items, table QR codes, and promotional deals from one unified portal.
+          </p>
+
+          <ul class="check-list">
+            <li>
+              <span class="check-badge" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Live Orders, Waiter Calls &amp; Audio Chime Alerts</span>
+            </li>
+            <li>
+              <span class="check-badge" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Dedicated Kitchen Display (KDS)</span>
+            </li>
+            <li>
+              <span class="check-badge" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Dishes, Menu, Offers &amp; Deals Management</span>
+            </li>
+            <li>
+              <span class="check-badge" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Tables &amp; QR Codes, Guest Feedback, Staff &amp; Reports</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 07: BENEFITS FOR EVERYONE ==================== -->
+    <section class="benefits section" id="benefits" aria-labelledby="benefits-title">
+      <div class="container">
+        <div class="benefits-top" data-reveal>
+          <div class="benefits-heading">
+            <p class="eyebrow eyebrow-left-line">BENEFITS FOR EVERYONE</p>
+            <h2 class="section-title" id="benefits-title">A Smarter Solution for Restaurants</h2>
+            <p class="section-lead">
+              Thoughtfully built for every person in the dining room — from owners managing operations to staff serving tables and guests enjoying their meal.
             </p>
-            <a class="ks-btn ks-btn--lime" href="#pricing">
-              <span>Learn More</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </div>
+          <div class="benefits-photo">
+            <picture>
+              <source srcset="assets/dining-room-benefits-qr.webp" type="image/webp">
+              <img src="assets/dining-room-benefits-qr.webp" alt="Sunlit modern restaurant dining room with wooden tables featuring tabletop QR menu stands and greenery" width="1120" height="630" loading="lazy" decoding="async">
+            </picture>
+          </div>
+        </div>
+
+        <div class="benefits-columns" data-reveal>
+          <article class="benefit-col">
+            <div class="benefit-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 18h18M5 15l2-9 5 4 5-4 2 9H5z"/></svg>
+            </div>
+            <h3>For Restaurant Owners</h3>
+            <p>Update dishes, prices, and deals anytime without reprinting menus, generate table QR codes, and review sales reports in one place.</p>
+          </article>
+
+          <article class="benefit-col">
+            <div class="benefit-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a3.5 3.5 0 0 1 0 6.75"/></svg>
+            </div>
+            <h3>For Restaurant Staff</h3>
+            <p>Receive live table orders, waiter calls, and bill requests with audio chime alerts and clear Kitchen Display (KDS) tickets.</p>
+          </article>
+
+          <article class="benefit-col">
+            <div class="benefit-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="7" r="3"/><circle cx="16" cy="8" r="2.5"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 14a3.5 3.5 0 0 1 5 3.2V20"/></svg>
+            </div>
+            <h3>For Guests</h3>
+            <p>Browse rich dish photography, filter by category, and place dine-in or takeaway orders smoothly from their own phone.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 08 & 09: VIDEO & PRICING ==================== -->
+    <section class="video-pricing section section-cream" id="video" aria-label="Demo video and pricing">
+      <div class="container vp-grid">
+
+        <!-- Section 08: Video Demonstration -->
+        <div class="video-card" data-reveal>
+          <div class="video-stage" id="video-stage" data-youtube-id="KiiFiXn8akg">
+            <picture class="video-poster">
+              <source srcset="assets/home-chef-cta.webp" type="image/webp">
+              <img src="assets/home-chef-cta.jpg" alt="Chef plating a dish in a modern restaurant kitchen" width="1200" height="896" loading="lazy" decoding="async">
+            </picture>
+            <div class="video-scrim" aria-hidden="true"></div>
+            <div class="video-overlay-content">
+              <button class="video-play-btn" id="video-play-btn" type="button" aria-label="Play KhanaScan YouTube demo video">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+              </button>
+              <div class="video-caption">
+                <span class="video-kicker">Product Walkthrough</span>
+                <h3>See KhanaScan in Action</h3>
+                <p>Watch Our Demo Video &rarr;</p>
+              </div>
+            </div>
+          </div>
+          <p class="video-fallback-link">
+            <a href="https://www.youtube.com/watch?v=KiiFiXn8akg" target="_blank" rel="noopener noreferrer">Open walkthrough on YouTube &rarr;</a>
+          </p>
+        </div>
+
+        <!-- Section 09: Pricing -->
+        <div class="pricing-card" id="pricing" data-reveal>
+          <p class="eyebrow eyebrow-left-line">PRICING</p>
+          <h2 class="section-title-sm">Simple &amp; Transparent Pricing</h2>
+          <p class="pricing-sub">Tailored to your restaurant&rsquo;s tables, menu size, and operations.</p>
+
+          <div class="pricing-box">
+            <span class="pricing-badge">Tailored Plan</span>
+            <p class="pricing-headline">Custom Pricing &mdash; Contact Us</p>
+            <ul class="pricing-includes">
+              <li>Custom Restaurant QR Menu &amp; Branding</li>
+              <li>Table QR Codes &amp; Dine-in / Takeaway Ordering</li>
+              <li>Admin Portal &amp; Kitchen Display (KDS)</li>
+              <li>Onboarding &amp; Direct WhatsApp Support</li>
+            </ul>
+            <a class="btn btn-primary btn-lg btn-full" href="https://wa.me/923161144038?text=Hi%20KhanaScan%2C%20I%20would%20like%20to%20know%20about%20custom%20pricing%20for%20my%20restaurant." target="_blank" rel="noopener noreferrer">
+              <span>Enquire on WhatsApp</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </a>
           </div>
         </div>
 
-        <div class="ks-why-cards ks-reveal">
-          <article class="ks-why-card">
-            <div class="ks-why-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-            </div>
-            <h3>Simplify Ordering</h3>
-            <p>Go digital with ease—customers scan and order directly from their table.</p>
-          </article>
-
-          <article class="ks-why-card">
-            <div class="ks-why-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
-            </div>
-            <h3>Improve Customer Experience</h3>
-            <p>Delight guests with instant menu browsing, waiter calls, and bill requests.</p>
-          </article>
-
-          <article class="ks-why-card">
-            <div class="ks-why-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-            </div>
-            <h3>Reduce Manual Steps</h3>
-            <p>Eliminate paper menu reprints and minimize order-taking errors.</p>
-          </article>
-
-          <article class="ks-why-card">
-            <div class="ks-why-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-            </div>
-            <h3>Manage Operations Efficiently</h3>
-            <p>Track live orders, kitchen status, tables, and deals from one portal.</p>
-          </article>
-        </div>
       </div>
     </section>
 
-    <!-- 9. THREE PRICING CARDS -->
-    <section class="ks-pricing" id="pricing">
-      <div class="ks-pricing-bg" aria-hidden="true"></div>
-      <div class="ks-wrap ks-pricing-grid">
-        <div class="ks-reveal">
-          <p class="ks-eyebrow ks-eyebrow--light">Pricing</p>
-          <h2 class="ks-section-title">
-            Flexible Plans for<br>
-            <span class="ks-pricing-title-accent">Every Restaurant</span>
-          </h2>
-          <p class="ks-pricing-desc">
-            Choose the right setup for your restaurant size and get onboarded by our team.<br><strong class="ks-pricing-trial">Har plan ke saath 7 din ka free trial</strong>
+    <!-- ==================== SECTION 10: CONTACT ==================== -->
+    <section class="contact section" id="contact" aria-labelledby="contact-title">
+      <div class="container contact-shell" data-reveal>
+        <div class="contact-copy">
+          <p class="eyebrow eyebrow-left-line">GET IN TOUCH</p>
+          <h2 class="section-title" id="contact-title">Let&rsquo;s Build a Smarter Restaurant Together</h2>
+          <p class="section-lead">
+            Have questions or want a live walkthrough for your restaurant? Reach out directly via WhatsApp or phone.
           </p>
-          <a class="ks-btn ks-btn--lime" href="#contact">
-            <span>Book Free Demo</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </div>
+
+        <div class="contact-actions">
+          <a class="contact-method" href="https://wa.me/923161144038?text=Hi%20KhanaScan%2C%20I%20would%20like%20to%20schedule%20a%20demo." target="_blank" rel="noopener noreferrer">
+            <span class="contact-method-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            </span>
+            <span class="contact-method-text">
+              <strong>Chat on WhatsApp</strong>
+              <small>+92 316 1144038</small>
+            </span>
+            <span class="contact-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+
+          <a class="contact-method" href="tel:+923111730444">
+            <span class="contact-method-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </span>
+            <span class="contact-method-text">
+              <strong>Call Directly</strong>
+              <small>+92 311 1730444</small>
+            </span>
+            <span class="contact-arrow" aria-hidden="true">&rarr;</span>
           </a>
         </div>
-
-        <div class="ks-pricing-cards ks-reveal">
-          <article class="ks-plan-card">
-            <div>
-              <h3 class="ks-plan-name">Basic</h3>
-              <p class="ks-plan-sub">For cafes &amp; small restaurants</p>
-              <div class="ks-plan-price">Rs. 2,000 / mahina</div><p class="ks-plan-tables">10 tables tak</p><p class="ks-plan-trial">7 din FREE trial — pehle istemal karein, phir fees dein</p>
-              <ul class="ks-plan-features">
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"></polyline></svg><span>QR Menu Access</span></li>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Dine-in &amp; Takeaway Orders</span></li>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Admin Portal &amp; QR Print</span></li>
-              </ul>
-            </div>
-            <a class="ks-btn ks-btn--outline ks-btn--sm" href="#contact">Free Trial Shuru Karein</a>
-          </article>
-
-          <article class="ks-plan-card ks-plan-card--popular">
-            <span class="ks-plan-badge">Popular — Behtareen</span>
-            <div>
-              <h3 class="ks-plan-name">Standard</h3>
-              <p class="ks-plan-sub">For growing dine-in restaurants</p>
-              <div class="ks-plan-price">Rs. 3,500 / mahina</div><p class="ks-plan-tables">30 tables tak</p><p class="ks-plan-trial">7 din FREE trial — pehle istemal karein, phir fees dein</p>
-              <ul class="ks-plan-features">
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Live Orders &amp; Kitchen (KDS)</span></li>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Waiter Call &amp; Bill Request</span></li>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Offers, Deals &amp; Sales Reports</span></li>
-              </ul>
-            </div>
-            <a class="ks-btn ks-btn--lime ks-btn--sm" href="#contact">Free Trial Shuru Karein</a>
-          </article>
-
-          <article class="ks-plan-card">
-            <div>
-              <h3 class="ks-plan-name">Premium</h3>
-              <p class="ks-plan-sub">For multi-branch &amp; large venues</p>
-              <div class="ks-plan-price">Rs. 5,000 / mahina</div><p class="ks-plan-tables">50 tables tak</p><p class="ks-plan-trial">7 din FREE trial — pehle istemal karein, phir fees dein</p>
-              <ul class="ks-plan-features">
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Full Feature Suite</span></li>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Staff Roles &amp; Permissions</span></li>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Dedicated Onboarding Support</span></li>
-              </ul>
-            </div>
-            <a class="ks-btn ks-btn--outline ks-btn--sm" href="#contact">Free Trial Shuru Karein</a>
-          </article>
-        </div>
       </div>
     </section>
 
-    <!-- 10 & 11. PRODUCT VIDEO SHOWCASE + CONTACT -->
-    <section class="ks-faq-cta" id="demo-video" aria-labelledby="demo-video-title">
-      <div class="ks-wrap">
-        <div class="ks-video-head">
-          <p class="ks-eyebrow">Product Walkthrough</p>
-          <h2 class="ks-section-title" id="demo-video-title">See KhanaScan in Action</h2>
-          <p class="ks-section-desc">
-            Watch how guests scan a table QR code, browse your digital menu, and send orders straight to the kitchen.
-          </p>
-        </div>
-
-        <div class="ks-video-frame">
-          <div class="ks-video-ratio">
-            <video id="ksDemoVideo" controls preload="none" playsinline style="width:100%;max-width:380px;display:block;margin:0 auto 24px;border-radius:16px;background:#000" src="khanascan-demo.mp4"></video>
-            <iframe
-              src="https://www.youtube.com/embed/KiiFiXn8akg?rel=0"
-              title="KhanaScan Product Demo Video"
-              loading="lazy"
-              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen>
-            </iframe>
-          </div>
-        </div>
-
-        <!-- CONTACT SECTION -->
-        <div class="ks-contact-box ks-reveal" id="contact">
-          <div>
-            <p class="ks-eyebrow">Contact Us</p>
-            <h2 class="ks-section-title" style="font-size: 28px;">Demo ke liye rabta karein</h2>
-            <p class="ks-section-desc" style="margin-bottom: 18px;">
-              Apni details likh kar bhejein, hum jald rabta karke aap ko KhanaScan ka demo dein ge. QR menu, table setup aur pricing sab samjha dein ge.
-            </p>
-            <div class="ks-contact-direct">
-              <div class="ks-contact-number-box">
-                <span class="ks-contact-number-label">Business Phone</span>
-                <a class="ks-contact-number-val" href="tel:+923111730444">03111730444</a>
-              </div>
-              <a class="ks-btn ks-btn--lime ks-btn--sm" href="tel:+923111730444" aria-label="Call KhanaScan at 03111730444">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                <span>Call Us &middot; 03111730444</span>
-              </a>
-            </div>
-          </div>
-
-          <form class="ks-contact-form" id="ks-inquiry-form" novalidate>
-            <input class="ks-input" id="inq-name" type="text" placeholder="Naam *" required maxlength="120" autocomplete="name" aria-label="Naam">
-            <input class="ks-input" id="inq-restaurant" type="text" placeholder="Restaurant ka naam *" required maxlength="120" autocomplete="organization" aria-label="Restaurant ka naam">
-            <input class="ks-input" id="inq-city" type="text" placeholder="Sheher *" required maxlength="80" autocomplete="address-level2" aria-label="Sheher">
-            <input class="ks-input" id="inq-phone" type="tel" placeholder="WhatsApp number *" required maxlength="20" autocomplete="tel" inputmode="tel" aria-label="WhatsApp number"><input class="ks-input ks-input--full" id="inq-tables" type="number" min="1" max="500" placeholder="Tables ki tadaad (optional)" aria-label="Tables ki tadaad (optional)"><input id="inq-website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0;">
-            <button class="ks-btn ks-btn--lime ks-input--full" type="submit">Demo ke liye rabta karein</button>
-            <p class="ks-form-status ks-input--full" id="ks-inquiry-status" role="status" hidden></p><a class="ks-btn ks-btn--lime ks-input--full" id="inq-wa-link" href="https://wa.me/923161144038" target="_blank" rel="noopener noreferrer" hidden>WhatsApp par bhi details bhejein</a>
-          </form>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <!-- 12. PREMIUM FOOTER -->
-  <footer class="ks-footer">
-    <div class="ks-wrap">
-      <div class="ks-footer-grid">
-        <!-- Column 1: Brand -->
-        <div class="ks-footer-brand">
-          <a class="ks-brand" href="#top">
-            <span class="ks-brand-mark">
-              <img src="assets/logo.jpg" alt="KhanaScan Logo" width="38" height="38">
-            </span>
-            <span>KhanaScan</span>
-          </a>
-          <p class="ks-footer-desc">
-            Smart QR Digital Menus for Restaurants. Make dining smarter and simpler.
-          </p>
-        </div>
-
-        <!-- Column 2: Quick Links -->
-        <div class="ks-footer-col">
-          <h3 class="ks-footer-heading">Quick Links</h3>
-          <nav class="ks-footer-links" aria-label="Footer Navigation">
-            <a href="#top">Home</a>
-            <a href="#features">Features</a>
-            <a href="#how-it-works">How It Works</a>
-            <a href="#pricing">Pricing</a>
-            <a href="#contact">Contact</a>
-          </nav>
-        </div>
-
-        <!-- Column 3: Contact -->
-        <div class="ks-footer-col">
-          <h3 class="ks-footer-heading">Contact</h3>
-          <div class="ks-footer-contact-list">
-            <a class="ks-footer-contact-item" href="tel:+923111730444">
-              <span class="ks-footer-contact-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-              </span>
-              <span>
-                <span class="ks-footer-contact-label">Business Phone</span>
-                <span class="ks-footer-contact-val">03111730444</span>
-              </span>
-            </a>
-
-            <a class="ks-footer-contact-item" href="https://wa.me/923161144038" target="_blank" rel="noopener noreferrer">
-              <span class="ks-footer-contact-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.69 8.23-8.23 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.78.98-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.24-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.16 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.16 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"></path></svg>
-              </span>
-              <span>
-                <span class="ks-footer-contact-label">WhatsApp Support</span>
-                <span class="ks-footer-contact-val">03161144038</span>
-              </span>
-            </a>
+  <!-- ==================== SECTION 11: FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container footer-top">
+      <div class="footer-brand">
+        <a class="footer-brand-link" href="#home">
+          <picture>
+            <source srcset="assets/logo-mark-transparent.webp" type="image/webp">
+            <img src="assets/logo-mark-transparent.png" alt="KhanaScan logo" width="56" height="56" loading="lazy" decoding="async">
+          </picture>
+          <div>
+            <span class="footer-wordmark">KhanaScan</span>
+            <span class="footer-tagline">The Art of Modern Dining</span>
           </div>
-        </div>
-
-        <!-- Column 4: Let's Connect -->
-        <div class="ks-footer-col">
-          <h3 class="ks-footer-heading">Let's Connect</h3>
-          <p class="ks-footer-connect-desc">
-            Have a restaurant? Let's make its digital experience better.
-          </p>
-          <a class="ks-btn ks-btn--lime ks-btn--sm" href="#contact">
-            <span>Contact Us</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-          </a>
-        </div>
+        </a>
+        <p class="footer-desc">
+          A digital QR menu and table ordering platform connecting restaurant guests, dining room staff, and kitchen operations.
+        </p>
       </div>
 
-      <div class="ks-footer-bottom">
-        <p>&copy; <span id="ks-year">2026</span> KhanaScan. All rights reserved.</p>
-        <p>QR Digital Menu &amp; Ordering System</p>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Solutions</h4>
+        <ul>
+          <li><a href="menu.html?table=5" target="_blank" rel="noopener">Live Menu Demo</a></li>
+          <li><a href="admin/login.html" target="_blank" rel="noopener">Admin Portal</a></li>
+          <li><a href="#video">Video Walkthrough</a></li>
+          <li><a href="#management">Kitchen Display (KDS)</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Direct Contact</h4>
+        <ul>
+          <li><a href="https://wa.me/923161144038" target="_blank" rel="noopener noreferrer">WhatsApp: +92 316 1144038</a></li>
+          <li><a href="tel:+923111730444">Phone: +92 311 1730444</a></li>
+        </ul>
       </div>
     </div>
+
+    <div class="container footer-bottom">
+      <p>&copy; 2026 KhanaScan. All rights reserved.</p>
+      <a class="back-to-top" href="#home" aria-label="Back to top">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 15l-6-6-6 6"/></svg>
+      </a>
+    </div>
   </footer>
-
-  <!-- FLOATING WHATSAPP CUSTOMER SUPPORT -->
-  <a
-    class="ks-wa-float"
-    id="ks-wa-float"
-    href="https://wa.me/923161144038"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Free Trial ke liye WhatsApp par message karein (+923161144038)">
-    <span class="ks-wa-icon" aria-hidden="true">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.69 8.23-8.23 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.78.98-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.24-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.16 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.16 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"></path>
-      </svg>
-    </span>
-    <span class="ks-wa-label">Free Trial ke liye message karein</span>
-  </a>
-
-  <style>
-#inq-wa-link[hidden]{display:none!important;} #ks-wa-float{width:58px!important;height:58px!important;min-width:58px!important;border-radius:50%!important;padding:0!important;background:#25D366!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 6px 20px rgba(0,0,0,.35)!important;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;z-index:9999!important}
-#ks-wa-float:active{cursor:grabbing}
- 
-#ks-wa-float .ks-wa-icon{display:flex;align-items:center;justify-content:center}
-#ks-wa-float svg{width:30px!important;height:30px!important}
-</style>
-<script>
-(function(){var b=document.getElementById('ks-wa-float');if(!b)return;var sx,sy,ox,oy,drag=false,moved=false;try{var p=JSON.parse(localStorage.getItem('ksWaPos')||'null');if(p&&typeof p.x==='number'&&typeof p.y==='number'){b.style.left=p.x+'px';b.style.top=p.y+'px';b.style.right='auto';b.style.bottom='auto';}}catch(e){}
-b.addEventListener('pointerdown',function(e){drag=true;moved=false;sx=e.clientX;sy=e.clientY;var r=b.getBoundingClientRect();ox=r.left;oy=r.top;b.setPointerCapture(e.pointerId);});
-b.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){var r=b.getBoundingClientRect();var x=Math.min(Math.max(ox+dx,4),window.innerWidth-r.width-4);var y=Math.min(Math.max(oy+dy,4),window.innerHeight-r.height-4);b.style.left=x+'px';b.style.top=y+'px';b.style.right='auto';b.style.bottom='auto';}});
-b.addEventListener('pointerup',function(e){if(!drag)return;drag=false;if(moved){e.preventDefault();var r=b.getBoundingClientRect();try{localStorage.setItem('ksWaPos',JSON.stringify({x:r.left,y:r.top}));}catch(err){}setTimeout(function(){moved=false;},50);}});
-b.addEventListener('click',function(e){if(moved){e.preventDefault();e.stopPropagation();}},true);})();
-</script>
-<script>
+  <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(function () {});
     }
   </script>
-<script src="js/support.js?v=20261213b" defer></script>
+  <script src="js/support.js?v=20261213b" defer></script>
 </body>
 </html>
