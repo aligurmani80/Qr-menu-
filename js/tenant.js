@@ -349,9 +349,9 @@
       const param = String(
         new URLSearchParams(window.location.search).get(TENANT_PARAM) || ""
       ).trim();
-      if (!param) return RESTAURANT_ID; // Default installed copy
+      if (!param) return null; // No demo restaurant: QR link must name one
       const slug = slugify(param);
-      if (isDefaultSlug(slug)) return RESTAURANT_ID;
+      if (isDefaultSlug(slug)) return null;
       const record = findRecord(slug);
       return record ? record.id : null; // Invalid slug -> null
     } catch {
@@ -705,7 +705,7 @@
     const added = readRestaurants()
       .map((record) => getRestaurantById(record.id))
       .filter(Boolean);
-    return [installed, ...added];
+    return added; // No bundled demo restaurant
   }
 
   function readRestaurantSettings() {
@@ -725,7 +725,7 @@
     return Array.isArray(stored) ? stored.filter((member) => member && typeof member === "object") : [];
   }
 
-  function ensureSampleMenuItems(restaurantId) {
+  function ensureSampleMenuItems(restaurantId) { return false; // Demo menu removed
     if (!isDefaultId(restaurantId)) return false;
 
     const seedKey = `${baseKeys.menu}.samplesSeeded`;
