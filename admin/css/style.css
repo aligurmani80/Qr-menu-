@@ -1526,3 +1526,33 @@ button {
   .live-indicator span:last-child { display: none; }
   .page-title-wrap p { display: none; }
 }
+
+/* Responsive polish 2026-12-16: layout/function unchanged, mobile fit + feel */
+@media (max-width: 1024px) {
+  .app-view { padding: 16px; }
+  .hero-stats-grid { gap: 12px; }
+}
+@media (max-width: 768px) {
+  html, body { overflow-x: hidden; }
+  .app-shell, .app-main, .app-view { max-width: 100vw; }
+  .app-header { position: sticky; top: 0; z-index: 40; backdrop-filter: blur(10px); }
+  .card, .hero-stat-card, .panel, .stat-card { border-radius: 16px; }
+  .btn, button, .icon-btn { min-height: 44px; touch-action: manipulation; }
+  .btn { white-space: normal; text-align: center; }
+  input, select, textarea, .form-control { max-width: 100%; font-size: 16px; }
+  .table-wrap, .data-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; }
+  table { max-width: none; }
+  .modal, .super-modal-content { max-width: calc(100vw - 16px); }
+  .modal-body, .super-modal-body { overflow-y: auto; }
+  .toolbar, .actions, .header-actions, .form-actions { flex-wrap: wrap; gap: 10px; }
+  .toolbar .btn, .form-actions .btn { flex: 1 1 auto; justify-content: center; }
+}
+@media (max-width: 480px) {
+  .app-view { padding: 10px; }
+  .app-header { padding: 10px 12px; }
+  .page-title-wrap h2 { font-size: 18px; line-height: 1.25; }
+  .hero-stats-grid { grid-template-columns: 1fr; }
+  .hero-stat-card { padding: 16px; }
+  .data-table { min-width: 560px; }
+  .btn { padding-left: 14px; padding-right: 14px; }
+}
