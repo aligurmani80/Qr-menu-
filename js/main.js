@@ -22,7 +22,7 @@
   const ALL_CATEGORY = Object.freeze({ id: "all", icon: "grid" });
   const DINE_IN = "dine-in";
   const TAKEAWAY = "takeaway";
-  const ORDER_MODES = Object.freeze([DINE_IN, TAKEAWAY]);
+  const ORDER_MODES = Object.freeze([DINE_IN]); // Takeaway removed: table QR dine-in only
   const STATUS_ORDER = Object.freeze(["Received", "Completed", "Paid"]);
   const STATUS_MESSAGES = Object.freeze({
     Received: "Order Confirmed / Received",
