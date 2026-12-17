@@ -586,7 +586,7 @@
               </div>
             </div>
 
-            <!-- SECTION 2: ADMIN LOGIN CREDENTIALS -->
+            <div style="font-size:0.82rem;font-weight:800;color:var(--primary,#10b981);text-transform:uppercase;letter-spacing:0.06em;margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border,#2a2a2a);">Payment &amp; Google Review (Optional)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;"><div class="form-group"><label for="add-easypaisa">EasyPaisa Number (optional)</label><input type="tel" id="add-easypaisa" maxlength="20" placeholder="03xx-xxxxxxx" /></div><div class="form-group"><label for="add-jazzcash">JazzCash Number (optional)</label><input type="tel" id="add-jazzcash" maxlength="20" placeholder="03xx-xxxxxxx" /></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;"><div class="form-group"><label for="add-payment-title">Payment Account Title (optional)</label><input type="text" id="add-payment-title" maxlength="100" placeholder="Account holder name" /></div><div class="form-group"><label for="add-google-review">Google Review Link (optional)</label><input type="url" id="add-google-review" maxlength="500" placeholder="https://g.page/r/..." /></div></div><!-- SECTION 2: ADMIN LOGIN CREDENTIALS -->
             <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary); margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border-subtle);">
               2. Restaurant Admin Login (Unique Username & Password)
             </div>
@@ -690,7 +690,7 @@
     const monthlyFee = Number(document.getElementById("add-fee").value) || 3500;
     const feeStatus = document.getElementById("add-fee-status").value;
     const startDate = document.getElementById("add-start-date").value;
-    const expiryDate = document.getElementById("add-expiry-date").value;
+    const expiryDate = document.getElementById("add-expiry-date").value; const easypaisaNumber = document.getElementById("add-easypaisa").value.trim().slice(0, 20); const jazzcashNumber = document.getElementById("add-jazzcash").value.trim().slice(0, 20); const paymentAccountTitle = document.getElementById("add-payment-title").value.trim().slice(0, 100); const googleReviewUrl = document.getElementById("add-google-review").value.trim().slice(0, 500);
 
     try {
       const adminPasswordHash = adminPassword && typeof Auth.sha256Hex === "function"
@@ -705,7 +705,7 @@
         address,
         logo,
         tableCount,
-        adminUsername,
+        adminUsername, easypaisaNumber, jazzcashNumber, paymentAccountTitle, googleReviewUrl,
         adminPassword,
         adminPasswordHash,
         confirmPassword,
@@ -822,7 +822,7 @@
               </div>
             </div>
 
-            <!-- SECTION 2: SUBSCRIPTION & DATES -->
+            <div style="font-size:0.82rem;font-weight:800;color:var(--primary,#10b981);text-transform:uppercase;letter-spacing:0.06em;margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border,#2a2a2a);">Payment &amp; Google Review (Optional)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;"><div class="form-group"><label for="edit-easypaisa">EasyPaisa Number (optional)</label><input type="tel" id="edit-easypaisa" maxlength="20" placeholder="03xx-xxxxxxx" value="${App.escapeHtml(r.easypaisaNumber || '')}" /></div><div class="form-group"><label for="edit-jazzcash">JazzCash Number (optional)</label><input type="tel" id="edit-jazzcash" maxlength="20" placeholder="03xx-xxxxxxx" value="${App.escapeHtml(r.jazzcashNumber || '')}" /></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;"><div class="form-group"><label for="edit-payment-title">Payment Account Title (optional)</label><input type="text" id="edit-payment-title" maxlength="100" placeholder="Account holder name" value="${App.escapeHtml(r.paymentAccountTitle || '')}" /></div><div class="form-group"><label for="edit-google-review">Google Review Link (optional)</label><input type="url" id="edit-google-review" maxlength="500" placeholder="https://g.page/r/..." value="${App.escapeHtml(r.googleReviewUrl || '')}" /></div></div><!-- SECTION 2: SUBSCRIPTION & DATES -->
             <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary); margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border-subtle);">
               2. Plan, Fee & Expiry
             </div>
@@ -920,7 +920,7 @@
     const monthlyFee = Number(document.getElementById("edit-fee").value) || 3500;
     const feeStatus = document.getElementById("edit-fee-status").value;
     const startDate = document.getElementById("edit-start-date").value;
-    const expiryDate = document.getElementById("edit-expiry-date").value;
+    const expiryDate = document.getElementById("edit-expiry-date").value; const easypaisaNumber = document.getElementById("edit-easypaisa").value.trim().slice(0, 20); const jazzcashNumber = document.getElementById("edit-jazzcash").value.trim().slice(0, 20); const paymentAccountTitle = document.getElementById("edit-payment-title").value.trim().slice(0, 100); const googleReviewUrl = document.getElementById("edit-google-review").value.trim().slice(0, 500);
 
     const patch = {
       restaurantName,
@@ -931,7 +931,7 @@
       address,
       logo,
       tableCount,
-      adminUsername,
+      adminUsername, easypaisaNumber, jazzcashNumber, paymentAccountTitle, googleReviewUrl,
       plan,
       monthlyFee,
       feeStatus,
