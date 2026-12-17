@@ -890,10 +890,7 @@
           </form>
         </div>
       </div>
-    `;
-  }
-
-  function handleEditPlanChange(plan) {
+    `; if (typeof fetchRestaurantPaymentSettings === "function") { fetchRestaurantPaymentSettings(restaurantId).then((s) => { if (!s) return; const setF = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; }; setF("edit-easypaisa", s.easypaisa_number); setF("edit-jazzcash", s.jazzcash_number); setF("edit-payment-title", s.payment_account_title); setF("edit-google-review", s.google_review_url); }).catch(() => {}); } } function handleEditPlanChange(plan) {
     const feeInput = document.getElementById("edit-fee");
     if (!feeInput) return;
     if (plan === "Basic") feeInput.value = 2000;
