@@ -1535,7 +1535,7 @@
         const merged = data.map((row) => {
           const mapped = mapSupabaseRowToRestaurant(row);
           const localMatch = localById.get(mapped.id);
-          if (localMatch && localMatch.adminPassword && !mapped.adminPassword) {
+          if (localMatch && localMatch.adminPasswordHash && !mapped.adminPasswordHash) { mapped.adminPasswordHash = localMatch.adminPasswordHash; } if (localMatch && localMatch.adminPassword && !mapped.adminPassword) {
             mapped.adminPassword = localMatch.adminPassword;
           }
           return mapped;
