@@ -1643,7 +1643,7 @@
       `</div>` +
       `<div style="border:2px solid #16a34a;border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(22,163,74,0.08);">` +
       paymentOptionsHtml() +
-      `<p style="margin:4px 0 0;font-size:13px;opacity:0.85;">Cash table / counter par ada karein. (Sirf cash payment hai)</p></div>` +
+      `</div>` +
       `<p class="cash-note">${icon("cash")}<span>${escapeHtml(paymentNoteForMode())}</span></p>` +
       `<button class="place-order-btn" type="button" data-place-order>${escapeHtml(copy("placeOrder"))} ${icon("arrow-right", "icon--directional")}</button>` +
       (showBillButton
