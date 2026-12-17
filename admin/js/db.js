@@ -803,7 +803,7 @@
       restaurantName: rest.name || settings.restaurantName || DEFAULT_SETTINGS.restaurantName,
       ownerName: rest.ownerName || settings.ownerName || DEFAULT_SETTINGS.ownerName,
       phone: rest.phone || settings.phone || DEFAULT_SETTINGS.phone,
-      whatsapp: rest.whatsappNumber || rest.whatsapp || settings.whatsapp || DEFAULT_SETTINGS.whatsapp, easypaisaNumber: rest.easypaisaNumber || settings.easypaisaNumber || "", jazzcashNumber: rest.jazzcashNumber || settings.jazzcashNumber || "", paymentAccountTitle: rest.paymentAccountTitle || settings.paymentAccountTitle || "", googleReviewUrl: rest.googleReviewUrl || settings.googleReviewUrl || "",
+      whatsapp: rest.whatsappNumber || rest.whatsapp || settings.whatsapp || DEFAULT_SETTINGS.whatsapp, easypaisaNumber: rest.easypaisaNumber || "", jazzcashNumber: rest.jazzcashNumber || "", paymentAccountTitle: rest.paymentAccountTitle || "", googleReviewUrl: rest.googleReviewUrl || "",
       city: rest.city || settings.city || DEFAULT_SETTINGS.city,
       address: rest.address || settings.address || DEFAULT_SETTINGS.address,
       logo: rest.logo || settings.logo || DEFAULT_SETTINGS.logo,
