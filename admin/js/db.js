@@ -46,7 +46,7 @@
     logo: "assets/logo.jpg",
     tableCount: 12,
     openingTiming: "12:00 pm – 11:00 pm",
-    paymentNote: "Pay cash at table", easypaisaNumber: rest.easypaisaNumber || "", jazzcashNumber: rest.jazzcashNumber || "", paymentAccountTitle: rest.paymentAccountTitle || "", googleReviewUrl: rest.googleReviewUrl || "",
+    paymentNote: "Pay cash at table", easypaisaNumber: "", jazzcashNumber: "", paymentAccountTitle: "", googleReviewUrl: "",
     currency: "Rs.",
     plan: "Standard",
     feeStatus: "Paid",
@@ -746,7 +746,7 @@
     } catch (e) { return []; }
   }
 
-  function getBillRequests(rid) {
+  async function syncFeedbackFromSupabase(rid) { const target = resolveContextRestaurantId(rid); if (!target || !isSupabaseRestaurantsAvailable()) return getFeedback(rid); try { const { data, error } = await supabaseClient.from("customer_feedback").select("id,restaurant_id,order_id,rating,comment,customer_name,created_at").eq("restaurant_id", target).order("created_at", { ascending: false }).limit(200); if (error || !Array.isArray(data)) return getFeedback(rid); const cloud = data.map((row) => ({ id: row.id, orderId: row.order_id || "", customerName: row.customer_name || "", rating: Number(row.rating) || 0, comment: row.comment || "", status: "Pending", approved: false, visible: false, time: row.created_at || "", createdAt: row.created_at || "" })); const local = getFeedback(rid); const seen = new Set(cloud.map((f) => String(f.id))); const merged = cloud.concat(local.filter((f) => !seen.has(String(f.id)))); saveFeedback(merged, rid); return merged; } catch { return getFeedback(rid); } } function getBillRequests(rid) {
     const targetId = resolveContextRestaurantId(rid);
     const key = targetId ? `qrMenu.v2.r.${targetId}.billRequests` : "qrMenu.v2.billRequests";
     const list = readJson(key, []);
