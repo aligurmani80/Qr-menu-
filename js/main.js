@@ -326,7 +326,7 @@
     billViewMode: null,
     billSignature: "",
     billDraft: null,
-    feedbackOrderNumber: null, paymentMethod: selectedPaymentMethod(),
+    feedbackOrderNumber: null, paymentMethod: "Cash",
     feedbackStars: 0,
   };
 
