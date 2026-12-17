@@ -1526,7 +1526,7 @@
         if (isMissingRestaurantsTableError(error)) {
           try { sessionStorage.setItem(SUPABASE_RESTAURANTS_MISSING_KEY, "1"); } catch {}
         }
-        try { const fb = await supabaseClient.from("restaurants").select("id,easypaisa_number,jazzcash_number,payment_account_title,google_review_url"); if (!fb.error && Array.isArray(fb.data)) { const localList = getRestaurants(); let changed = false; fb.data.forEach((row) => { const m = localList.find((r) => r.id === row.id); if (m) { m.easypaisaNumber = row.easypaisa_number || ""; m.jazzcashNumber = row.jazzcash_number || ""; m.paymentAccountTitle = row.payment_account_title || ""; m.googleReviewUrl = row.google_review_url || ""; changed = true; } }); if (changed) { saveRestaurants(localList); return localList; } } } catch (e) {} return getRestaurants();
+        try { const localList = getRestaurants(); let changed = false; for (const m of localList) { if (typeof fetchRestaurantPaymentSettings === "function") { const s = await fetchRestaurantPaymentSettings(m.id); if (s) { m.easypaisaNumber = s.easypaisaNumber || ""; m.jazzcashNumber = s.jazzcashNumber || ""; m.paymentAccountTitle = s.paymentAccountTitle || ""; m.googleReviewUrl = s.googleReviewUrl || ""; changed = true; } } } if (changed) { saveRestaurants(localList); return localList; } } catch (e) {} return getRestaurants();
       }
 
       if (Array.isArray(data)) {
