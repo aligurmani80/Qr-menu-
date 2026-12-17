@@ -1519,8 +1519,7 @@
     if (!isSupabaseRestaurantsAvailable()) return getRestaurants();
     try {
       const { data, error } = await supabaseClient
-        .from("restaurants")
-        .select("*")
+        .from("restaurants").select("id,restaurant_name,owner_name,phone,whatsapp,easypaisa_number,jazzcash_number,payment_account_title,google_review_url,city,address,table_count,plan,monthly_fee,fee_status,start_date,expiry_date,status,disabled,admin_username,created_at")
         .order("created_at", { ascending: false });
 
       if (error) {
