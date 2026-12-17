@@ -326,7 +326,7 @@
     billViewMode: null,
     billSignature: "",
     billDraft: null,
-    feedbackOrderNumber: null,
+    feedbackOrderNumber: null, paymentMethod: selectedPaymentMethod(),
     feedbackStars: 0,
   };
 
@@ -782,7 +782,7 @@
 
     restaurantName = defaultRestaurantName;
     settings.restaurantName = defaultRestaurantName;
-    settings.logo = defaultSettings.logo;
+    settings.logo = defaultSettings.logo; settings.easypaisaNumber = defaultSettings.easypaisaNumber || ""; settings.jazzcashNumber = defaultSettings.jazzcashNumber || ""; settings.paymentAccountTitle = defaultSettings.paymentAccountTitle || ""; settings.googleReviewUrl = defaultSettings.googleReviewUrl || "";
   }
 
   function loadOffers() {
@@ -1632,7 +1632,7 @@
     );
   }
 
-  function renderCartFooter(totals) {
+  function availablePaymentMethods() { const methods = [{ id: "Cash", label: "Cash", number: "" }]; if (settings.easypaisaNumber) methods.push({ id: "EasyPaisa", label: "EasyPaisa", number: settings.easypaisaNumber }); if (settings.jazzcashNumber) methods.push({ id: "JazzCash", label: "JazzCash", number: settings.jazzcashNumber }); return methods; } function selectedPaymentMethod() { return availablePaymentMethods().some((m) => m.id === state.paymentMethod) ? state.paymentMethod : "Cash"; } function paymentOptionsHtml() { const methods = availablePaymentMethods(); const sel = selectedPaymentMethod(); const chosen = methods.find((m) => m.id === sel); let html = '<p style="margin:0 0 8px;font-weight:800;">Payment method choose karein</p><div style="display:flex;gap:8px;flex-wrap:wrap;">' + methods.map((m) => '<button type="button" data-payment-method="' + m.id + '" style="padding:8px 14px;border-radius:999px;border:2px solid ' + (m.id === sel ? "#16a34a" : "#d1d5db") + ";background:" + (m.id === sel ? "#dcfce7" : "#ffffff") + ';font-weight:700;cursor:pointer;">' + m.label + (m.id === sel ? " ✓" : "") + "</button>").join("") + "</div>"; if (chosen && chosen.number) { html += '<p style="margin:8px 0 0;font-size:14px;">' + chosen.label + ' number par payment bhejein: <strong>' + escapeHtml(chosen.number) + "</strong>" + (settings.paymentAccountTitle ? ' <span style="opacity:.85;">(' + escapeHtml(settings.paymentAccountTitle) + ")</span>" : "") + "</p>"; } else { html += '<p style="margin:8px 0 0;font-size:13px;opacity:.85;">Cash table / counter par ada karein.</p>'; } return html; } async function loadCloudPaymentSettings() { try { if (typeof fetchRestaurantPaymentSettings !== "function") return; const p = await fetchRestaurantPaymentSettings(restaurantId); if (!p) return; settings.easypaisaNumber = p.easypaisaNumber || ""; settings.jazzcashNumber = p.jazzcashNumber || ""; settings.paymentAccountTitle = p.paymentAccountTitle || ""; settings.googleReviewUrl = p.googleReviewUrl || ""; if (!availablePaymentMethods().some((m) => m.id === state.paymentMethod)) state.paymentMethod = "Cash"; if (cartModal && !cartModal.hidden) renderCartContent(); } catch (e) {} } function googleReviewHtml() { const url = String(settings.googleReviewUrl || "").trim(); if (!/^https:\/\//i.test(url)) return ""; return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;padding:10px 16px;border-radius:999px;background:#16a34a;color:#ffffff;font-weight:800;text-decoration:none;">Google par review dein</a>'; } function renderGoogleReviewButton() { if (!feedbackThanks) return; let wrap = document.getElementById("google-review-btn-wrap"); if (!wrap) { wrap = document.createElement("div"); wrap.id = "google-review-btn-wrap"; feedbackThanks.appendChild(wrap); } wrap.innerHTML = googleReviewHtml(); } function renderCartFooter(totals) {
     const pendingBill = state.mode === DINE_IN ? getPendingBillRequest(state.table) : null;
     const hasUnpaidOrders = state.mode === DINE_IN && getUnpaidOrdersForTable().length > 0;
     const showBillButton = Boolean(pendingBill) || hasUnpaidOrders;
@@ -1642,7 +1642,7 @@
       `<div class="total-row total-row--grand"><span>${escapeHtml(copy("total"))}</span><span class="amount">${formatMoney(totals.total)}</span></div>` +
       `</div>` +
       `<div style="border:2px solid #16a34a;border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(22,163,74,0.08);">` +
-      `<p style="margin:0;font-weight:800;">💵 Payment: Cash ✓</p>` +
+      paymentOptionsHtml() +
       `<p style="margin:4px 0 0;font-size:13px;opacity:0.85;">Cash table / counter par ada karein. (Sirf cash payment hai)</p></div>` +
       `<p class="cash-note">${icon("cash")}<span>${escapeHtml(paymentNoteForMode())}</span></p>` +
       `<button class="place-order-btn" type="button" data-place-order>${escapeHtml(copy("placeOrder"))} ${icon("arrow-right", "icon--directional")}</button>` +
@@ -2156,8 +2156,8 @@
       subtotal: totals.subtotal,
       total: totals.total,
       currency: currency.symbol || "",
-      paymentMethod: "Cash",
-      paymentNote: storedPaymentNote(mode),
+      paymentMethod: selectedPaymentMethod(),
+      paymentNote: selectedPaymentMethod() === "Cash" ? storedPaymentNote(mode) : selectedPaymentMethod() + " par payment bhejein",
       time: now.toISOString(),
       status: initialStatus,
     };
@@ -2171,7 +2171,7 @@
       items: order.items,
       total_amount: order.total,
       order_type: order.mode,
-      payment_method: "Cash",
+      payment_method: selectedPaymentMethod(),
     };
 
     try {
@@ -2313,7 +2313,7 @@
     const existing = findFeedbackForOrder(orderNumber);
     feedbackCard.hidden = false;
     feedbackForm.hidden = Boolean(existing);
-    feedbackThanks.hidden = !existing;
+    feedbackThanks.hidden = !existing; renderGoogleReviewButton();
 
     if (!existing) updateFeedbackStars();
   }
@@ -2376,7 +2376,7 @@
     feedbackForm.reset();
     feedbackForm.hidden = true;
     feedbackThanks.hidden = false;
-    showToast(copy("feedbackSubmitted"));
+    try { if (typeof saveFeedbackToSupabase === "function") saveFeedbackToSupabase({ id: entry.id, restaurant_id: restaurantId, order_id: entry.orderNumber, rating: entry.stars, comment: entry.comment, customer_name: order.customerName || "" }); } catch (e) {} renderGoogleReviewButton(); showToast(copy("feedbackSubmitted"));
     announce(copy("feedbackSubmitted"));
   }
 
@@ -3052,7 +3052,7 @@
         return;
       }
 
-      const placeButton = event.target.closest("[data-place-order]");
+      const paymentButton = event.target.closest("[data-payment-method]"); if (paymentButton) { state.paymentMethod = paymentButton.dataset.paymentMethod; renderCartContent(); return; } const placeButton = event.target.closest("[data-place-order]");
       if (placeButton) {
         placeOrder();
         return;
@@ -3132,7 +3132,7 @@
   renderMenu();
   syncServiceState();
   updateActiveOrderStrip();
-  loadCloudMenu();
+  loadCloudMenu(); loadCloudPaymentSettings();
 
   window.setInterval(refreshLiveState, 10000);
 })();
