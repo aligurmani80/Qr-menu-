@@ -1545,7 +1545,7 @@
         localById.forEach((local, id) => {
           if (!mergedIds.has(id)) merged.push(local);
         });
-        saveRestaurants(merged); try { let changed2 = false; for (const m of merged) { if (typeof fetchRestaurantPaymentSettings === "function") { const s = await fetchRestaurantPaymentSettings(m.id); if (s) { m.easypaisaNumber = s.easypaisa_number || ""; m.jazzcashNumber = s.jazzcash_number || ""; m.paymentAccountTitle = s.payment_account_title || ""; m.googleReviewUrl = s.google_review_url || ""; changed2 = true; } } } if (changed2) saveRestaurants(merged); } catch (e) {} return merged;
+        saveRestaurants(merged); try { let changed2 = false; for (const m of merged) { if (typeof fetchRestaurantPaymentSettings === "function") { const s = await fetchRestaurantPaymentSettings(m.id); if (s) { m.easypaisaNumber = s.easypaisaNumber || ""; m.jazzcashNumber = s.jazzcashNumber || ""; m.paymentAccountTitle = s.paymentAccountTitle || ""; m.googleReviewUrl = s.googleReviewUrl || ""; changed2 = true; } } } if (changed2) saveRestaurants(merged); } catch (e) {} return merged;
       }
     } catch {
       // keep localStorage state
