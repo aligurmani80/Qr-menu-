@@ -6,13 +6,13 @@
 (() => {
   "use strict";
 
-  let activeFilter = "all";
+  let activeFilter = "all"; let lastCloudSync = 0;
 
   function render() {
     const container = document.getElementById("view-feedback");
     if (!container) return;
 
-    let reviews = DB.getFeedback();
+    if (Date.now() - lastCloudSync > 15000 && DB.syncFeedbackFromSupabase) { lastCloudSync = Date.now(); DB.syncFeedbackFromSupabase().then(() => render()).catch(() => {}); } let reviews = DB.getFeedback();
 
     if (activeFilter === "approved") {
       reviews = reviews.filter((r) => r.approved === true);
