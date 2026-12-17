@@ -371,7 +371,7 @@
       if (typeof restaurant.name === "string" && restaurant.name.trim()) {
         restaurantConfig.name = restaurant.name.trim();
       }
-      ["ownerName", "phone", "whatsappNumber", "city", "address", "openingTiming", "paymentNote"].forEach(
+      ["ownerName", "phone", "whatsappNumber", "easypaisaNumber", "jazzcashNumber", "paymentAccountTitle", "googleReviewUrl", "city", "address", "openingTiming", "paymentNote"].forEach(
         (field) => {
           if (typeof restaurant[field] === "string") {
             restaurantConfig[field] = restaurant[field].trim();
