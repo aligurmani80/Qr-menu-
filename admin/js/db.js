@@ -46,7 +46,7 @@
     logo: "assets/logo.jpg",
     tableCount: 12,
     openingTiming: "12:00 pm – 11:00 pm",
-    paymentNote: "Pay cash at table",
+    paymentNote: "Pay cash at table", easypaisaNumber: rest.easypaisaNumber || "", jazzcashNumber: rest.jazzcashNumber || "", paymentAccountTitle: rest.paymentAccountTitle || "", googleReviewUrl: rest.googleReviewUrl || "",
     currency: "Rs.",
     plan: "Standard",
     feeStatus: "Paid",
@@ -778,7 +778,7 @@
           restaurantName: rest.restaurantName,
           ownerName: rest.ownerName,
           phone: rest.phone,
-          whatsapp: rest.whatsapp,
+          whatsapp: rest.whatsapp, easypaisaNumber: rest.easypaisaNumber || "", jazzcashNumber: rest.jazzcashNumber || "", paymentAccountTitle: rest.paymentAccountTitle || "", googleReviewUrl: rest.googleReviewUrl || "",
           city: rest.city,
           address: rest.address,
           logo: rest.logo,
@@ -803,7 +803,7 @@
       restaurantName: rest.name || settings.restaurantName || DEFAULT_SETTINGS.restaurantName,
       ownerName: rest.ownerName || settings.ownerName || DEFAULT_SETTINGS.ownerName,
       phone: rest.phone || settings.phone || DEFAULT_SETTINGS.phone,
-      whatsapp: rest.whatsappNumber || rest.whatsapp || settings.whatsapp || DEFAULT_SETTINGS.whatsapp,
+      whatsapp: rest.whatsappNumber || rest.whatsapp || settings.whatsapp || DEFAULT_SETTINGS.whatsapp, easypaisaNumber: rest.easypaisaNumber || settings.easypaisaNumber || "", jazzcashNumber: rest.jazzcashNumber || settings.jazzcashNumber || "", paymentAccountTitle: rest.paymentAccountTitle || settings.paymentAccountTitle || "", googleReviewUrl: rest.googleReviewUrl || settings.googleReviewUrl || "",
       city: rest.city || settings.city || DEFAULT_SETTINGS.city,
       address: rest.address || settings.address || DEFAULT_SETTINGS.address,
       logo: rest.logo || settings.logo || DEFAULT_SETTINGS.logo,
@@ -837,7 +837,7 @@
       name: next.restaurantName,
       ownerName: next.ownerName,
       phone: next.phone,
-      whatsappNumber: next.whatsapp,
+      whatsappNumber: next.whatsapp, easypaisaNumber: next.easypaisaNumber || "", jazzcashNumber: next.jazzcashNumber || "", paymentAccountTitle: next.paymentAccountTitle || "", googleReviewUrl: next.googleReviewUrl || "",
       city: next.city,
       address: next.address,
       logo: next.logo,
@@ -918,7 +918,7 @@
     const owner = String(data.ownerName || "").trim();
     const phone = String(data.phone || "").trim();
     const whatsapp = String(data.whatsapp || "").trim();
-    const city = String(data.city || "").trim();
+    const city = String(data.city || "").trim(); const easypaisaNumber = String(data.easypaisaNumber || "").trim().slice(0, 20); const jazzcashNumber = String(data.jazzcashNumber || "").trim().slice(0, 20); const paymentAccountTitle = String(data.paymentAccountTitle || "").trim().slice(0, 100); const googleReviewUrl = String(data.googleReviewUrl || "").trim().slice(0, 500);
     const address = String(data.address || "").trim();
     const adminUsername = String(data.adminUsername || "").trim();
     const adminPassword = String(data.adminPassword || "");
@@ -974,7 +974,7 @@
 
     const newRest = {
       id,
-      restaurantName: name,
+      restaurantName: name, easypaisaNumber, jazzcashNumber, paymentAccountTitle, googleReviewUrl,
       ownerName: owner,
       phone,
       whatsapp,
@@ -1474,7 +1474,7 @@
       restaurant_name: r.restaurantName || "",
       owner_name: r.ownerName || "",
       phone: r.phone || "",
-      whatsapp: r.whatsapp || "",
+      whatsapp: r.whatsapp || "", easypaisa_number: r.easypaisaNumber || "", jazzcash_number: r.jazzcashNumber || "", payment_account_title: r.paymentAccountTitle || "", google_review_url: r.googleReviewUrl || "",
       city: r.city || "",
       address: r.address || "",
       table_count: Number(r.tableCount) || 12,
@@ -1497,7 +1497,7 @@
       restaurantName: row.restaurant_name || "",
       ownerName: row.owner_name || "",
       phone: row.phone || "",
-      whatsapp: row.whatsapp || "",
+      whatsapp: row.whatsapp || "", easypaisaNumber: row.easypaisa_number || "", jazzcashNumber: row.jazzcash_number || "", paymentAccountTitle: row.payment_account_title || "", googleReviewUrl: row.google_review_url || "",
       city: row.city || "",
       address: row.address || "",
       tableCount: Number(row.table_count) || 12,
@@ -1629,7 +1629,7 @@
     saveDeals,
     addDeal,
     deleteDeal,
-    getFeedback,
+    getFeedback, syncFeedbackFromSupabase,
     saveFeedback,
     setFeedbackStatus,
     deleteFeedback,
