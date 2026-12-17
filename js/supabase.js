@@ -87,6 +87,42 @@ async function saveWaiterRequestToSupabase(req) {
 }
 
 // ---------- ADMIN: Supabase se orders load karein (naye pehle) ----------
+// ---------- CUSTOMER: restaurant payment + Google review settings ----------
+async function fetchRestaurantPaymentSettings(restaurantId) {
+  try {
+    const id = String(restaurantId || "").trim() || currentRestaurantId();
+    const { data, error } = await supabaseClient.from("restaurants")
+      .select("easypaisa_number,jazzcash_number,payment_account_title,google_review_url")
+      .eq("id", id).maybeSingle();
+    if (error || !data) return null;
+    return {
+      easypaisaNumber: data.easypaisa_number || "",
+      jazzcashNumber: data.jazzcash_number || "",
+      paymentAccountTitle: data.payment_account_title || "",
+      googleReviewUrl: data.google_review_url || ""
+    };
+  } catch (e) { return null; }
+}
+
+// ---------- CUSTOMER: feedback cloud par save karein ----------
+async function saveFeedbackToSupabase(feedback) {
+  try {
+    const f = feedback || {};
+    const rating = Math.max(1, Math.min(5, Number(f.rating) || 0));
+    if (!rating) return false;
+    const { error } = await supabaseClient.from("customer_feedback").insert([{
+      id: String(f.id || ("fb-" + Date.now())).slice(0, 100),
+      restaurant_id: String(f.restaurant_id || "").trim() || currentRestaurantId(),
+      order_id: f.order_id ? String(f.order_id).slice(0, 50) : null,
+      rating: rating,
+      comment: String(f.comment || "").slice(0, 500),
+      customer_name: String(f.customer_name || "").slice(0, 100)
+    }]);
+    if (error) { console.warn("Feedback cloud save skipped:", error.message); return false; }
+    return true;
+  } catch (e) { return false; }
+}
+
 async function loadOrdersFromSupabase(restaurantId) {
   const scope = String(restaurantId || "").trim() || currentRestaurantId();
   const { data, error } = await supabaseClient
