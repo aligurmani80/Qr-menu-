@@ -171,18 +171,18 @@
       '</main>';
   }
 
-  const activeTenantId =
+  function tryCloudRestaurantBootstrap(){try{var p=new URLSearchParams(window.location.search);var rid=p.get("r")||p.get("restaurant")||"";if(!rid||typeof supabaseClient==="undefined"||!supabaseClient)return false;var flag="qrMenu.cloudBootstrap."+rid;if(window.sessionStorage.getItem(flag))return false;window.sessionStorage.setItem(flag,"1");document.title="Loading menu";supabaseClient.from("restaurants").select("id,restaurant_name,owner_name,phone,whatsapp,city,address,table_count,plan,monthly_fee,fee_status,start_date,expiry_date,status,disabled,admin_username,created_at,updated_at,easypaisa_number,jazzcash_number,payment_account_title,google_review_url").eq("id",rid).maybeSingle().then(function(res){try{if(res.error||!res.data){renderRestaurantNotFound();return;}var d=res.data;var rec={id:d.id,restaurantName:d.restaurant_name||"",ownerName:d.owner_name||"",phone:d.phone||"",whatsapp:d.whatsapp||"",city:d.city||"",address:d.address||"",tableCount:Number(d.table_count||10),plan:d.plan||"Standard",monthlyFee:Number(d.monthly_fee||0),feeStatus:d.fee_status||"Pending",startDate:d.start_date||"",expiryDate:d.expiry_date||"",status:d.status||"Active",disabled:!!d.disabled,adminUsername:d.admin_username||"",createdAt:d.created_at||"",updatedAt:d.updated_at||"",easypaisaNumber:d.easypaisa_number||"",jazzcashNumber:d.jazzcash_number||"",paymentAccountTitle:d.payment_account_title||"",googleReviewUrl:d.google_review_url||"",adminPasswordHash:""};var key=(window.APP_CONFIG&&window.APP_CONFIG.storage&&window.APP_CONFIG.storage.restaurants)||"qrMenu.v2.restaurants";var list=[];try{list=JSON.parse(window.localStorage.getItem(key)||"[]");}catch(e){list=[];}if(!Array.isArray(list))list=[];list=list.filter(function(x){return x&&x.id!==rec.id;});list.push(rec);window.localStorage.setItem(key,JSON.stringify(list));window.location.reload();}catch(e){renderRestaurantNotFound();}}).catch(function(){renderRestaurantNotFound();});return true;}catch(e){return false;}} const activeTenantId =
     typeof Tenant.activeRestaurantId === "function"
       ? Tenant.activeRestaurantId()
       : null;
 
-  if (!activeTenantId) {
+  if (!activeTenantId) { if (tryCloudRestaurantBootstrap()) return;
     renderRestaurantNotFound();
     return;
   }
 
   const tenantRestaurant = Tenant.getRestaurant(activeTenantId);
-  if (!tenantRestaurant) {
+  if (!tenantRestaurant) { if (tryCloudRestaurantBootstrap()) return;
     renderRestaurantNotFound();
     return;
   }
