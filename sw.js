@@ -1,14 +1,16 @@
 /* ==========================================================================
    APP-SHELL SERVICE WORKER
-
    Keeps the menu, admin shell and static assets available offline. HTML and
    config.js are network-first so copy changes and plan dates update as soon
    as a device is online again.
+   2026-12-19 speed fix: precache now uses the small WebP images instead of
+   the large JPGs (hero/chef/logo), so first visits download far less.
    ========================================================================== */
 
 "use strict";
 
-const CACHE_NAME = "qr-menu-shell-20261206b";
+const CACHE_NAME = "qr-menu-shell-20261219a";
+
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -25,15 +27,12 @@ const CORE_ASSETS = [
   "./js/home.js",
   "./js/landing.js",
   "./js/pwa.js",
-  "./assets/home-hero-bg.jpg",
-  "./assets/home-chef-cta.jpg",
-  "./assets/logo.jpg",
+  "./assets/home-hero-bg.webp",
+  "./assets/home-chef-cta.webp",
+  "./assets/logo-mark-transparent.webp",
   "./assets/logo.svg",
-  "./assets/favicon.ico",
   "./assets/favicon.png",
-  "./assets/apple-touch-icon.png",
   "./assets/icon-192.png",
-  "./assets/icon-512.png",
   "./admin/login.html",
   "./admin/index.html",
   "./admin/css/style.css",
@@ -123,7 +122,6 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
         .catch(() => cached);
-
       return cached || network;
     })
   );
