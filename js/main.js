@@ -171,6 +171,77 @@
       '</main>';
   }
 
+  const TEST_RESTAURANT_ID = "ks-test-menu";
+  const testParams = new URLSearchParams(window.location.search);
+  const TEST_MODE =
+    testParams.get("test") === "1" &&
+    (!testParams.get("r") || testParams.get("r") === TEST_RESTAURANT_ID);
+
+  function seedTestMenu() {
+    const categories = [
+      { id: "mains", label: "Main Course", icon: "pot" },
+      { id: "bbq", label: "BBQ & Grill", icon: "flame" },
+      { id: "fast-food", label: "Fast Food", icon: "burger" },
+      { id: "breads", label: "Breads", icon: "pot" },
+      { id: "drinks", label: "Drinks", icon: "cup" },
+    ];
+    const menu = [
+      { id: "test-chicken-karahi", name: "Chicken Karahi", description: "Desi ghee, hari mirch aur adrak ke saath.", price: 1450, category: "mains", image: "assets/chicken-karahi.jpg", popular: true, active: true },
+      { id: "test-beef-biryani", name: "Beef Biryani", description: "Sindhi masala, aloo aur raita ke saath.", price: 450, category: "mains", image: "assets/beef-biryani.jpg", popular: true, active: true },
+      { id: "test-chicken-tikka", name: "Chicken Tikka Leg", description: "Angaron par bhuna hua, chatni ke saath.", price: 320, category: "bbq", image: "assets/chicken-tikka.jpg", active: true },
+      { id: "test-seekh-kebab", name: "Seekh Kebab (4 pc)", description: "Beef seekh kebab, pyaaz aur lemon ke saath.", price: 450, category: "bbq", image: "assets/seekh-kebab.jpg", active: true },
+      { id: "test-zinger-burger", name: "Zinger Burger", description: "Crispy chicken fillet, cheese aur fries.", price: 550, category: "fast-food", image: "assets/zinger-burger.jpg", active: true },
+      { id: "test-tikka-pizza", name: "Chicken Tikka Pizza", description: "Medium pizza, tikka chunks aur mozzarella.", price: 899, category: "fast-food", image: "assets/chicken-tikka-pizza.jpg", active: true },
+      { id: "test-alfredo-pasta", name: "Chicken Alfredo Pasta", description: "Creamy white sauce pasta, grilled chicken.", price: 850, category: "fast-food", image: "assets/chicken-alfredo-pasta.jpg", active: true },
+      { id: "test-roghni-naan", name: "Roghni Naan", description: "Til wala garam naan, tandoor se fresh.", price: 60, category: "breads", image: "assets/naan.jpg", active: true },
+      { id: "test-mint-lassi", name: "Mint Lassi", description: "Thandi meethi lassi, podina ke saath.", price: 250, category: "drinks", image: "assets/mint-lassi.jpg", active: true },
+      { id: "test-cold-drink", name: "Cold Drink 345ml", description: "Chilled soft drink, glass ke saath.", price: 120, category: "drinks", image: "assets/cold-drink.jpg", active: true },
+    ];
+    try {
+      const key = Tenant.RESTAURANTS_KEY || "qrMenu.v2.restaurants";
+      let list = [];
+      try { list = JSON.parse(window.localStorage.getItem(key) || "[]"); } catch (e) { list = []; }
+      if (!Array.isArray(list)) list = [];
+      if (!list.some((x) => x && x.id === TEST_RESTAURANT_ID)) {
+        list.push({
+          id: TEST_RESTAURANT_ID,
+          restaurantName: "KhanaScan Test Menu",
+          ownerName: "Test",
+          phone: "",
+          whatsapp: "",
+          city: "",
+          address: "",
+          tableCount: 10,
+          plan: "Standard",
+          monthlyFee: 0,
+          feeStatus: "Paid",
+          startDate: "2026-01-01",
+          expiryDate: "2099-12-31",
+          status: "Active",
+          disabled: false,
+          adminUsername: "",
+          createdAt: "",
+          updatedAt: "",
+          easypaisaNumber: "",
+          jazzcashNumber: "",
+          paymentAccountTitle: "",
+          googleReviewUrl: "",
+          adminPasswordHash: "",
+        });
+        window.localStorage.setItem(key, JSON.stringify(list));
+      }
+      const keys = Tenant.storageKeys(TEST_RESTAURANT_ID);
+      const storedMenu = window.localStorage.getItem(keys.menu);
+      if (!storedMenu || storedMenu === "[]") {
+        window.localStorage.setItem(keys.menu, JSON.stringify(menu));
+      }
+      const storedCats = window.localStorage.getItem(keys.categories);
+      if (!storedCats || storedCats === "[]") {
+        window.localStorage.setItem(keys.categories, JSON.stringify(categories));
+      }
+    } catch (e) { /* test seed is best-effort */ }
+  }
+
   function tryCloudRestaurantBootstrap() {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -271,6 +342,15 @@
       ? Tenant.activeRestaurantId()
       : null;
 
+  if (TEST_MODE && activeTenantId !== TEST_RESTAURANT_ID) {
+    seedTestMenu();
+    const table = testParams.get("table") || "1";
+    window.location.replace(
+      "menu.html?test=1&r=" + TEST_RESTAURANT_ID + "&table=" + encodeURIComponent(table)
+    );
+    return;
+  }
+
   if (!activeTenantId) { if (tryCloudRestaurantBootstrap()) return;
     renderRestaurantNotFound();
     return;
@@ -290,6 +370,7 @@
   }
 
   const restaurantId = tenantRestaurant.id;
+  const isTestMenu = TEST_MODE && restaurantId === TEST_RESTAURANT_ID;
   const installedCopy =
     typeof Tenant.isDefaultRestaurant !== "function" || Tenant.isDefaultRestaurant(restaurantId);
   const tenantKeys = Tenant.storageKeys(restaurantId);
@@ -357,7 +438,7 @@
   // True until the first cloud menu fetch settles. While it is true and
   // nothing local is rendered yet, the static skeleton in menu.html stays
   // up instead of flashing an empty state that the dishes then replace.
-  let cloudMenuPending = true;
+  let cloudMenuPending = !isTestMenu;
   let renderedDishImages = 0;
 
   let moneyFormatter;
@@ -822,6 +903,7 @@
   }
 
   async function loadCloudMenu() {
+    if (isTestMenu) return;
     if (typeof supabaseClient === "undefined" || !supabaseClient) {
       cloudMenuPending = false;
       renderCategoryRail();
@@ -1252,6 +1334,17 @@
           String(currency.symbol || "").replace(/\.$/, "") || "Rs"
         }.`
       );
+    }
+
+    if (isTestMenu && !document.getElementById("ks-test-banner")) {
+      const banner = document.createElement("div");
+      banner.id = "ks-test-banner";
+      banner.textContent =
+        "TEST MENU — ye sirf testing ke liye hai. Koi restaurant nahi hai, order kahin nahi jayega.";
+      banner.style.cssText =
+        "margin:14px var(--page-pad) 0;padding:10px 14px;border-radius:12px;background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;font-size:12.5px;font-weight:700;text-align:center;";
+      const header = document.querySelector(".site-header");
+      if (header && header.parentNode) header.parentNode.insertBefore(banner, header);
     }
 
     restaurantNameLabel.textContent = restaurantName;
@@ -1778,7 +1871,7 @@
     );
   }
 
-  function availablePaymentMethods() { const methods = [{ id: "Cash", label: "Cash", number: "" }]; if (settings.easypaisaNumber) methods.push({ id: "EasyPaisa", label: "EasyPaisa", number: settings.easypaisaNumber }); if (settings.jazzcashNumber) methods.push({ id: "JazzCash", label: "JazzCash", number: settings.jazzcashNumber }); return methods; } function selectedPaymentMethod() { return availablePaymentMethods().some((m) => m.id === state.paymentMethod) ? state.paymentMethod : "Cash"; } function paymentOptionsHtml() { const methods = availablePaymentMethods(); const sel = selectedPaymentMethod(); const chosen = methods.find((m) => m.id === sel); let html = '<p style="margin:0 0 8px;font-weight:800;">Payment method choose karein</p><div style="display:flex;gap:8px;flex-wrap:wrap;">' + methods.map((m) => '<button type="button" data-payment-method="' + m.id + '" style="padding:8px 14px;border-radius:999px;border:2px solid ' + (m.id === sel ? "#16a34a" : "#d1d5db") + ";background:" + (m.id === sel ? "#dcfce7" : "#ffffff") + ';font-weight:700;cursor:pointer;">' + m.label + (m.id === sel ? " ✓" : "") + "</button>").join("") + "</div>"; if (chosen && chosen.number) { html += '<p style="margin:8px 0 0;font-size:14px;">' + chosen.label + ' number par payment bhejein: <strong>' + escapeHtml(chosen.number) + "</strong>" + (settings.paymentAccountTitle ? ' <span style="opacity:.85;">(' + escapeHtml(settings.paymentAccountTitle) + ")</span>" : "") + "</p>"; } else { html += '<p style="margin:8px 0 0;font-size:13px;opacity:.85;">Cash table / counter par ada karein.</p>'; } return html; } async function loadCloudPaymentSettings() { try { if (typeof fetchRestaurantPaymentSettings !== "function") return; const p = await fetchRestaurantPaymentSettings(restaurantId); if (!p) return; settings.easypaisaNumber = p.easypaisaNumber || ""; settings.jazzcashNumber = p.jazzcashNumber || ""; settings.paymentAccountTitle = p.paymentAccountTitle || ""; settings.googleReviewUrl = p.googleReviewUrl || ""; if (!availablePaymentMethods().some((m) => m.id === state.paymentMethod)) state.paymentMethod = "Cash"; if (cartModal && !cartModal.hidden) renderCartContent(); } catch (e) {} } function googleReviewHtml() { const url = String(settings.googleReviewUrl || "").trim(); if (!/^https:\/\//i.test(url)) return ""; return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;padding:10px 16px;border-radius:999px;background:#16a34a;color:#ffffff;font-weight:800;text-decoration:none;">Google par review dein</a>'; } function renderGoogleReviewButton() { if (!feedbackThanks) return; let wrap = document.getElementById("google-review-btn-wrap"); if (!wrap) { wrap = document.createElement("div"); wrap.id = "google-review-btn-wrap"; wrap.style.cssText = "flex-basis:100%;width:100%;text-align:center;"; feedbackThanks.appendChild(wrap); } wrap.innerHTML = googleReviewHtml(); } function renderCartFooter(totals) {
+  function availablePaymentMethods() { const methods = [{ id: "Cash", label: "Cash", number: "" }]; if (settings.easypaisaNumber) methods.push({ id: "EasyPaisa", label: "EasyPaisa", number: settings.easypaisaNumber }); if (settings.jazzcashNumber) methods.push({ id: "JazzCash", label: "JazzCash", number: settings.jazzcashNumber }); return methods; } function selectedPaymentMethod() { return availablePaymentMethods().some((m) => m.id === state.paymentMethod) ? state.paymentMethod : "Cash"; } function paymentOptionsHtml() { const methods = availablePaymentMethods(); const sel = selectedPaymentMethod(); const chosen = methods.find((m) => m.id === sel); let html = '<p style="margin:0 0 8px;font-weight:800;">Payment method choose karein</p><div style="display:flex;gap:8px;flex-wrap:wrap;">' + methods.map((m) => '<button type="button" data-payment-method="' + m.id + '" style="padding:8px 14px;border-radius:999px;border:2px solid ' + (m.id === sel ? "#16a34a" : "#d1d5db") + ";background:" + (m.id === sel ? "#dcfce7" : "#ffffff") + ';font-weight:700;cursor:pointer;">' + m.label + (m.id === sel ? " ✓" : "") + "</button>").join("") + "</div>"; if (chosen && chosen.number) { html += '<p style="margin:8px 0 0;font-size:14px;">' + chosen.label + ' number par payment bhejein: <strong>' + escapeHtml(chosen.number) + "</strong>" + (settings.paymentAccountTitle ? ' <span style="opacity:.85;">(' + escapeHtml(settings.paymentAccountTitle) + ")</span>" : "") + "</p>"; } else { html += '<p style="margin:8px 0 0;font-size:13px;opacity:.85;">Cash table / counter par ada karein.</p>'; } return html; } async function loadCloudPaymentSettings() { if (isTestMenu) return; try { if (typeof fetchRestaurantPaymentSettings !== "function") return; const p = await fetchRestaurantPaymentSettings(restaurantId); if (!p) return; settings.easypaisaNumber = p.easypaisaNumber || ""; settings.jazzcashNumber = p.jazzcashNumber || ""; settings.paymentAccountTitle = p.paymentAccountTitle || ""; settings.googleReviewUrl = p.googleReviewUrl || ""; if (!availablePaymentMethods().some((m) => m.id === state.paymentMethod)) state.paymentMethod = "Cash"; if (cartModal && !cartModal.hidden) renderCartContent(); } catch (e) {} } function googleReviewHtml() { const url = String(settings.googleReviewUrl || "").trim(); if (!/^https:\/\//i.test(url)) return ""; return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;padding:10px 16px;border-radius:999px;background:#16a34a;color:#ffffff;font-weight:800;text-decoration:none;">Google par review dein</a>'; } function renderGoogleReviewButton() { if (!feedbackThanks) return; let wrap = document.getElementById("google-review-btn-wrap"); if (!wrap) { wrap = document.createElement("div"); wrap.id = "google-review-btn-wrap"; wrap.style.cssText = "flex-basis:100%;width:100%;text-align:center;"; feedbackThanks.appendChild(wrap); } wrap.innerHTML = googleReviewHtml(); } function renderCartFooter(totals) {
     const pendingBill = state.mode === DINE_IN ? getPendingBillRequest(state.table) : null;
     const hasUnpaidOrders = state.mode === DINE_IN && getUnpaidOrdersForTable().length > 0;
     const showBillButton = Boolean(pendingBill) || hasUnpaidOrders;
@@ -2333,7 +2426,7 @@
     }
 
     try {
-      const savedOnline = await saveOrderToSupabase(newOrder);
+      const savedOnline = isTestMenu ? true : await saveOrderToSupabase(newOrder);
       if (!savedOnline) console.warn("Order saved on this device only.");
     } catch (error) {
       console.error("Supabase order save failed:", error);
@@ -2522,7 +2615,7 @@
     feedbackForm.reset();
     feedbackForm.hidden = true;
     feedbackThanks.hidden = false;
-    try { if (typeof saveFeedbackToSupabase === "function") saveFeedbackToSupabase({ id: entry.id, restaurant_id: restaurantId, order_id: entry.orderNumber, rating: entry.stars, comment: entry.comment, customer_name: order.customerName || "" }); } catch (e) {} renderGoogleReviewButton(); showToast(copy("feedbackSubmitted"));
+    try { if (!isTestMenu && typeof saveFeedbackToSupabase === "function") saveFeedbackToSupabase({ id: entry.id, restaurant_id: restaurantId, order_id: entry.orderNumber, rating: entry.stars, comment: entry.comment, customer_name: order.customerName || "" }); } catch (e) {} renderGoogleReviewButton(); showToast(copy("feedbackSubmitted"));
     announce(copy("feedbackSubmitted"));
   }
 
@@ -2664,7 +2757,7 @@
     // Cloud: admin panel (dusri device) tak waiter call pohanchayein.
     // Table na ho to khamoshi se local hi rahega.
     try {
-      if (typeof saveWaiterRequestToSupabase === "function") {
+      if (!isTestMenu && typeof saveWaiterRequestToSupabase === "function") {
         saveWaiterRequestToSupabase({ restaurant_id: restaurantId, table_no: tableNumber });
       }
     } catch (e) { /* local call already saved */ }
@@ -2685,7 +2778,7 @@
 
     const occupied = new Set();
     try {
-      if (typeof supabaseClient !== "undefined" && supabaseClient) {
+      if (!isTestMenu && typeof supabaseClient !== "undefined" && supabaseClient) {
         const { data } = await supabaseClient
           .from("orders")
           .select("table_no,status")
@@ -2960,7 +3053,7 @@
      ------------------------------------------------------------------------ */
 
   async function syncTrackedOrderFromSupabase(orderNumber) {
-    if (!orderNumber || typeof supabaseClient === "undefined" || !supabaseClient) return;
+    if (isTestMenu || !orderNumber || typeof supabaseClient === "undefined" || !supabaseClient) return;
     try {
       const { data, error } = await supabaseClient
         .from("orders")
