@@ -14,16 +14,22 @@
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261113g">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://oyqdbupgbfmjqvbdwxsm.supabase.co" crossorigin>
+  <!-- Fonts load without blocking first paint; text shows in a fallback
+       font for a moment, then swaps (display=swap). -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="css/style.css?v=20261219a">
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase.js?v=20261217a"></script>
+  <!-- Deferred scripts still run in this order, but no longer block the
+       page from painting while they download. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/supabase.js?v=20261219a" defer></script>
   <script src="config.js?v=20261216a" defer></script>
   <script src="js/tenant.js?v=20261217a" defer></script>
-  <script src="js/main.js?v=20261218a" defer></script>
-  <script src="js/pwa.js?v=20261113g" defer></script>
+  <script src="js/main.js?v=20261219a" defer></script>
+  <script src="js/pwa.js?v=20261219a" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#menu-content">Skip to the menu</a>
@@ -134,8 +140,8 @@
 
   <div class="app" id="app">
     <header class="site-header">
-      <div class="brand-mark" id="brand-mark">
-        <img class="brand-logo" id="brand-logo" src="assets/logo.jpg" alt="KhanaScan" style="object-fit: cover;">
+      <div class="brand-mark" id="brand-mark" hidden>
+        <img class="brand-logo" id="brand-logo" alt="KhanaScan" width="46" height="46" decoding="async" style="object-fit: cover;">
       </div>
 
       <div class="brand">
@@ -185,10 +191,61 @@
     </button>
   </div>
 
-  <div class="category-rail" id="category-rail" role="group" aria-label="Filter menu by category"></div>
+  <div class="category-rail" id="category-rail" role="group" aria-label="Filter menu by category"><span class="category-pill skeleton-pill" style="width:74px" aria-hidden="true"></span><span class="category-pill skeleton-pill" style="width:104px" aria-hidden="true"></span><span class="category-pill skeleton-pill" style="width:92px" aria-hidden="true"></span><span class="category-pill skeleton-pill" style="width:116px" aria-hidden="true"></span></div>
 </div>
 
-<div class="menu-content" id="menu-content"></div>
+<div class="menu-content" id="menu-content" aria-busy="true">
+    <section class="menu-section" aria-hidden="true">
+      <div class="section-heading">
+        <div class="section-heading-main">
+          <span class="section-icon skeleton-block"></span>
+          <span class="skeleton-line skeleton-line--heading"></span>
+        </div>
+      </div>
+      <div class="dish-list">
+      <article class="dish-card skeleton-card" aria-hidden="true">
+        <div class="dish-photo-wrap skeleton-block"></div>
+        <div class="dish-info">
+          <span class="skeleton-line skeleton-line--short"></span>
+          <span class="skeleton-line skeleton-line--title"></span>
+          <span class="skeleton-line"></span>
+          <span class="skeleton-line skeleton-line--price"></span>
+        </div>
+        <div class="dish-action"><span class="skeleton-button"></span></div>
+      </article>
+      <article class="dish-card skeleton-card" aria-hidden="true">
+        <div class="dish-photo-wrap skeleton-block"></div>
+        <div class="dish-info">
+          <span class="skeleton-line skeleton-line--short"></span>
+          <span class="skeleton-line skeleton-line--title"></span>
+          <span class="skeleton-line"></span>
+          <span class="skeleton-line skeleton-line--price"></span>
+        </div>
+        <div class="dish-action"><span class="skeleton-button"></span></div>
+      </article>
+      <article class="dish-card skeleton-card" aria-hidden="true">
+        <div class="dish-photo-wrap skeleton-block"></div>
+        <div class="dish-info">
+          <span class="skeleton-line skeleton-line--short"></span>
+          <span class="skeleton-line skeleton-line--title"></span>
+          <span class="skeleton-line"></span>
+          <span class="skeleton-line skeleton-line--price"></span>
+        </div>
+        <div class="dish-action"><span class="skeleton-button"></span></div>
+      </article>
+      <article class="dish-card skeleton-card" aria-hidden="true">
+        <div class="dish-photo-wrap skeleton-block"></div>
+        <div class="dish-info">
+          <span class="skeleton-line skeleton-line--short"></span>
+          <span class="skeleton-line skeleton-line--title"></span>
+          <span class="skeleton-line"></span>
+          <span class="skeleton-line skeleton-line--price"></span>
+        </div>
+        <div class="dish-action"><span class="skeleton-button"></span></div>
+      </article>
+      </div>
+    </section>
+  </div>
 <p class="sr-only" id="menu-status" role="status" aria-live="polite"></p>
 
 <section class="guest-reviews" id="guest-reviews" aria-labelledby="reviews-title" hidden>

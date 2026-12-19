@@ -3390,3 +3390,69 @@ svg {
     height: 37px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Loading skeleton (2026-12-19 speed fix)
+   Static placeholders in menu.html reserve the same space the category
+   pills and dish cards will occupy, so nothing below them jumps when the
+   real menu renders. They are replaced by renderCategoryRail/renderMenu.
+   -------------------------------------------------------------------------- */
+
+.category-rail {
+  min-height: 44px;
+}
+
+.skeleton-pill {
+  border-color: transparent;
+  background: var(--surface);
+  pointer-events: none;
+}
+
+.skeleton-card {
+  pointer-events: none;
+}
+
+.skeleton-block {
+  background: var(--surface);
+}
+
+.skeleton-line {
+  display: block;
+  width: 88%;
+  height: 11px;
+  margin-top: 7px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.skeleton-line--short {
+  width: 34%;
+  height: 9px;
+  margin-top: 0;
+}
+
+.skeleton-line--title {
+  width: 62%;
+  height: 15px;
+  margin-top: 6px;
+}
+
+.skeleton-line--price {
+  width: 28%;
+  height: 13px;
+  margin-top: 9px;
+}
+
+.skeleton-line--heading {
+  width: 150px;
+  height: 20px;
+  margin-top: 0;
+}
+
+.skeleton-button {
+  display: block;
+  width: 74px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--surface);
+}

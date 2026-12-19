@@ -213,14 +213,28 @@
     if (!("serviceWorker" in navigator)) return;
     if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
 
-    window.addEventListener("load", () => {
+    const register = () => {
       navigator.serviceWorker
-        .register(`${assetUrl("sw.js")}?v=20261113h`, { scope: assetUrl("") })
+        .register(`${assetUrl("sw.js")}?v=20261219a`, { scope: assetUrl("") })
         .then((registration) => registration.update().catch(() => {}))
         .catch(() => {
           // The admin still works online; installability silently stays off.
         });
-    });
+    };
+    if (!isAdminPath && pageFile === "menu.html") {
+      // Guest menu: registering starts a precache download of the whole
+      // app shell. It cannot help this first visit, so wait for idle
+      // instead of competing with the menu, dishes and order flow.
+      window.addEventListener("load", () => {
+        if ("requestIdleCallback" in window) {
+          window.requestIdleCallback(register, { timeout: 4000 });
+        } else {
+          window.setTimeout(register, 2500);
+        }
+      });
+    } else {
+      window.addEventListener("load", register);
+    }
   }
 
   window.addEventListener("beforeinstallprompt", (event) => {

@@ -171,7 +171,102 @@
       '</main>';
   }
 
-  function tryCloudRestaurantBootstrap(){try{var p=new URLSearchParams(window.location.search);var rid=p.get("r")||p.get("restaurant")||"";if(!rid||typeof supabaseClient==="undefined"||!supabaseClient)return false;var flag="qrMenu.cloudBootstrap."+rid;if(window.sessionStorage.getItem(flag))return false;window.sessionStorage.setItem(flag,"1");document.title="Loading menu";supabaseClient.from("restaurants").select("id,restaurant_name,owner_name,phone,whatsapp,city,address,table_count,plan,monthly_fee,fee_status,start_date,expiry_date,status,disabled,admin_username,created_at,updated_at,easypaisa_number,jazzcash_number,payment_account_title,google_review_url").eq("id",rid).maybeSingle().then(function(res){try{if(res.error||!res.data){renderRestaurantNotFound();return;}var d=res.data;var rec={id:d.id,restaurantName:d.restaurant_name||"",ownerName:d.owner_name||"",phone:d.phone||"",whatsapp:d.whatsapp||"",city:d.city||"",address:d.address||"",tableCount:Number(d.table_count||10),plan:d.plan||"Standard",monthlyFee:Number(d.monthly_fee||0),feeStatus:d.fee_status||"Pending",startDate:d.start_date||"",expiryDate:d.expiry_date||"",status:d.status||"Active",disabled:!!d.disabled,adminUsername:d.admin_username||"",createdAt:d.created_at||"",updatedAt:d.updated_at||"",easypaisaNumber:d.easypaisa_number||"",jazzcashNumber:d.jazzcash_number||"",paymentAccountTitle:d.payment_account_title||"",googleReviewUrl:d.google_review_url||"",adminPasswordHash:""};var key=(window.APP_CONFIG&&window.APP_CONFIG.storage&&window.APP_CONFIG.storage.restaurants)||"qrMenu.v2.restaurants";var list=[];try{list=JSON.parse(window.localStorage.getItem(key)||"[]");}catch(e){list=[];}if(!Array.isArray(list))list=[];list=list.filter(function(x){return x&&x.id!==rec.id;});list.push(rec);window.localStorage.setItem(key,JSON.stringify(list));window.location.reload();}catch(e){renderRestaurantNotFound();}}).catch(function(){renderRestaurantNotFound();});return true;}catch(e){return false;}} const activeTenantId =
+  function tryCloudRestaurantBootstrap() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const rid = params.get("r") || params.get("restaurant") || "";
+      if (!rid || typeof supabaseClient === "undefined" || !supabaseClient) return false;
+      const flag = "qrMenu.cloudBootstrap." + rid;
+      if (window.sessionStorage.getItem(flag)) return false;
+      window.sessionStorage.setItem(flag, "1");
+      document.title = "Loading menu";
+
+      // Restaurant and its menu are fetched together, so after the reload
+      // below the dishes render straight from local storage instead of
+      // waiting for a second cloud round-trip (the old empty-then-dishes
+      // jump). A menu fetch failure only skips the seeding; the normal
+      // cloud menu load after reload still runs.
+      const restaurantQuery = supabaseClient
+        .from("restaurants")
+        .select("id,restaurant_name,owner_name,phone,whatsapp,city,address,table_count,plan,monthly_fee,fee_status,start_date,expiry_date,status,disabled,admin_username,created_at,updated_at,easypaisa_number,jazzcash_number,payment_account_title,google_review_url")
+        .eq("id", rid)
+        .maybeSingle();
+      const menuQuery = supabaseClient
+        .from("restaurant_menus")
+        .select("categories,menu")
+        .eq("restaurant_id", rid)
+        .maybeSingle()
+        .then((res) => res, () => null);
+
+      Promise.all([restaurantQuery, menuQuery])
+        .then(([res, menuRes]) => {
+          try {
+            if (res.error || !res.data) {
+              renderRestaurantNotFound();
+              return;
+            }
+            const d = res.data;
+            const rec = {
+              id: d.id,
+              restaurantName: d.restaurant_name || "",
+              ownerName: d.owner_name || "",
+              phone: d.phone || "",
+              whatsapp: d.whatsapp || "",
+              city: d.city || "",
+              address: d.address || "",
+              tableCount: Number(d.table_count || 10),
+              plan: d.plan || "Standard",
+              monthlyFee: Number(d.monthly_fee || 0),
+              feeStatus: d.fee_status || "Pending",
+              startDate: d.start_date || "",
+              expiryDate: d.expiry_date || "",
+              status: d.status || "Active",
+              disabled: !!d.disabled,
+              adminUsername: d.admin_username || "",
+              createdAt: d.created_at || "",
+              updatedAt: d.updated_at || "",
+              easypaisaNumber: d.easypaisa_number || "",
+              jazzcashNumber: d.jazzcash_number || "",
+              paymentAccountTitle: d.payment_account_title || "",
+              googleReviewUrl: d.google_review_url || "",
+              adminPasswordHash: "",
+            };
+            const key = Tenant.RESTAURANTS_KEY || "qrMenu.v2.restaurants";
+            let list = [];
+            try {
+              list = JSON.parse(window.localStorage.getItem(key) || "[]");
+            } catch (e) {
+              list = [];
+            }
+            if (!Array.isArray(list)) list = [];
+            list = list.filter((x) => x && x.id !== rec.id);
+            list.push(rec);
+            window.localStorage.setItem(key, JSON.stringify(list));
+
+            if (menuRes && !menuRes.error && menuRes.data) {
+              try {
+                const keys = Tenant.storageKeys(d.id);
+                if (Array.isArray(menuRes.data.menu)) {
+                  window.localStorage.setItem(keys.menu, JSON.stringify(menuRes.data.menu));
+                }
+                if (Array.isArray(menuRes.data.categories)) {
+                  window.localStorage.setItem(keys.categories, JSON.stringify(menuRes.data.categories));
+                }
+              } catch (e) { /* seeding is best-effort */ }
+            }
+            window.location.reload();
+          } catch (e) {
+            renderRestaurantNotFound();
+          }
+        })
+        .catch(() => renderRestaurantNotFound());
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  const activeTenantId =
     typeof Tenant.activeRestaurantId === "function"
       ? Tenant.activeRestaurantId()
       : null;
@@ -259,6 +354,11 @@
   let offers = [];
   let deals = [];
   let dealSignature = "";
+  // True until the first cloud menu fetch settles. While it is true and
+  // nothing local is rendered yet, the static skeleton in menu.html stays
+  // up instead of flashing an empty state that the dishes then replace.
+  let cloudMenuPending = true;
+  let renderedDishImages = 0;
 
   let moneyFormatter;
   try {
@@ -722,31 +822,59 @@
   }
 
   async function loadCloudMenu() {
-    if (typeof supabaseClient === "undefined" || !supabaseClient) return;
+    if (typeof supabaseClient === "undefined" || !supabaseClient) {
+      cloudMenuPending = false;
+      renderCategoryRail();
+      renderMenu();
+      return;
+    }
     try {
       const { data, error } = await supabaseClient
         .from("restaurant_menus")
-        .select("*")
+        .select("categories,menu")
         .eq("restaurant_id", restaurantId)
         .maybeSingle();
-      if (error || !data) return;
+      cloudMenuPending = false;
+      if (error || !data) {
+        renderCategoryRail();
+        renderMenu();
+        return;
+      }
       const cloudCats = Array.isArray(data.categories) ? data.categories : [];
+      let categoriesChanged = false;
       cloudCats.forEach((c) => {
         if (c && c.id && !categoryById.has(c.id)) {
           categories.push(c);
           categoryById.set(c.id, c);
+          categoriesChanged = true;
         }
       });
       const cloudMenu = normalizeMenu(Array.isArray(data.menu) ? data.menu : []);
-      if (!cloudMenu || !cloudMenu.length) return;
+      if (!cloudMenu || !cloudMenu.length) {
+        renderCategoryRail();
+        renderMenu();
+        return;
+      }
+      // If the cloud menu is identical to the stored copy already on
+      // screen (the usual case right after bootstrap seeding), re-rendering
+      // only reloads dish images and can shift the page. Skip it.
+      let storedRaw = null;
+      try { storedRaw = window.localStorage.getItem(menuStorageKey); } catch {}
+      const menuUnchanged = storedRaw === JSON.stringify(data.menu) && baseMenuItems.length > 0;
       try { writeStoredJson(menuStorageKey, data.menu); } catch {}
+      if (menuUnchanged && !categoriesChanged) return;
       baseMenuItems = cloudMenu.filter((item) => item.active);
       rebuildMenuWithDeals();
       renderCategoryRail();
       renderMenu();
       updateCartSummary();
       syncAllMenuControls();
-    } catch { /* offline: local/config menu already rendered */ }
+    } catch {
+      // Offline: local/config menu already rendered; just drop the skeleton.
+      cloudMenuPending = false;
+      renderCategoryRail();
+      renderMenu();
+    }
   }
 
   function loadMenu() {
@@ -1158,6 +1286,7 @@
 
   function renderCategoryRail() {
     const railItems = categories.length ? [ALL_CATEGORY, ...categories] : [];
+    if (!railItems.length && cloudMenuPending) return; // skeleton pills stay
     if (!railItems.length) {
       categoryRail.innerHTML = "";
       categoryRail.hidden = true;
@@ -1312,6 +1441,23 @@
     return item.category === state.categoryId;
   }
 
+  function dishPhotoHtml(item, badgeHtml = "") {
+    const initial = escapeHtml(initialFor(item.name));
+    if (!item.image) {
+      return `<div class="dish-photo-wrap is-photo-missing" data-initial="${initial}">${badgeHtml}</div>`;
+    }
+    const priority = renderedDishImages === 0
+      ? 'loading="eager" fetchpriority="high"'
+      : 'loading="lazy"';
+    renderedDishImages += 1;
+    return (
+      `<div class="dish-photo-wrap" data-initial="${initial}">` +
+      `<img class="dish-photo" src="${escapeHtml(item.image)}" alt="" width="192" height="192" ${priority} decoding="async">` +
+      badgeHtml +
+      `</div>`
+    );
+  }
+
   function renderDishCard(item, trendingStats) {
     if (item.isDeal) return renderDealDishCard(item);
 
@@ -1331,9 +1477,7 @@
 
     return (
       `<article class="dish-card" data-item-id="${itemId}">` +
-      `<div class="dish-photo-wrap" data-initial="${escapeHtml(initialFor(item.name))}">` +
-      `<img class="dish-photo" src="${escapeHtml(item.image || "")}" alt="" width="600" height="600" loading="lazy" decoding="async">` +
-      `</div>` +
+      dishPhotoHtml(item) +
       `<div class="dish-info">` +
       (chip ? `<p class="dish-category">${escapeHtml(chip)}</p>` : "") +
       `<h3 class="dish-name">${itemName}</h3>` +
@@ -1372,10 +1516,7 @@
 
     return (
       `<article class="dish-card dish-card--deal" data-item-id="${itemId}">` +
-      `<div class="dish-photo-wrap" data-initial="${escapeHtml(initialFor(item.name))}">` +
-      `<img class="dish-photo" src="${escapeHtml(item.image || "")}" alt="" width="600" height="600" loading="lazy" decoding="async">` +
-      `<span class="deal-save-badge">${escapeHtml(copy("saveBadge", { amount: formatMoney(item.savings) }))}</span>` +
-      `</div>` +
+      dishPhotoHtml(item, `<span class="deal-save-badge">${escapeHtml(copy("saveBadge", { amount: formatMoney(item.savings) }))}</span>`) +
       `<div class="dish-info">` +
       `<p class="deal-kicker">${escapeHtml(copy("dealLabel"))}${savePercent > 0 ? ` · ${escapeHtml(copy("savePercent", { percent: savePercent }))}` : ""}</p>` +
       `<h3 class="dish-name">${itemName}</h3>` +
@@ -1451,6 +1592,11 @@
   }
 
   function renderMenu() {
+    if (cloudMenuPending && !menuItems.length && !state.query && state.categoryId === ALL_CATEGORY.id) {
+      return; // skeleton cards stay until the cloud menu settles
+    }
+    renderedDishImages = 0;
+    menuContent.setAttribute("aria-busy", "false");
     const trendingStats = state.categoryId === "trending" ? getTrendingStats() : null;
     const filteredItems = menuItems.filter(
       (item) => itemMatchesCategory(item, trendingStats) && itemMatchesSearch(item)

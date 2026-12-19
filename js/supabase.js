@@ -155,7 +155,10 @@ async function updateOrderStatus(orderId, newStatus, restaurantId) {
 }
 
 // ---------- LIVE: naya order aate hi foran dikhayein (refresh ke baghair) ----------
-supabaseClient
+// Admin pages only: the customer menu never uses these handlers (it polls
+// order status), so opening a realtime websocket there only cost the
+// guest's phone time and battery on first load.
+if (/\/admin\//.test(window.location.pathname)) supabaseClient
   .channel("orders-live")
   .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, (payload) => {
     const newOrder = payload.new;
