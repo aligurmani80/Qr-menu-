@@ -17,6 +17,144 @@
     supabaseSynced: false
   };
 
+  // Email OTP verification (Supabase Auth). The OTP email is sent by
+  // Supabase using the custom SMTP configured in the Supabase dashboard;
+  // no mailbox password ever lives in this code.
+  const emailOtpState = {
+    add: { sentTo: "", verifiedEmail: "", verifiedAt: "", cooldownUntil: 0 },
+    edit: { sentTo: "", verifiedEmail: "", verifiedAt: "", cooldownUntil: 0 }
+  };
+
+  function resetEmailOtp(prefix) {
+    emailOtpState[prefix] = { sentTo: "", verifiedEmail: "", verifiedAt: "", cooldownUntil: 0 };
+  }
+
+  function normalizeEmail(value) {
+    return String(value || "").trim().toLowerCase().slice(0, 254);
+  }
+
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  function setOtpStatus(prefix, message, isError) {
+    const el = document.getElementById(prefix + "-otp-status");
+    if (!el) return;
+    el.textContent = message || "";
+    el.style.display = message ? "block" : "none";
+    el.style.color = isError ? "#F87171" : "#34D399";
+  }
+
+  async function sendEmailOtp(prefix) {
+    const emailInput = document.getElementById(prefix + "-email");
+    const email = normalizeEmail(emailInput && emailInput.value);
+    if (!isValidEmail(email)) {
+      setOtpStatus(prefix, "Pehle sahi email likhein, phir Send OTP dabayein.", true);
+      if (emailInput) emailInput.focus();
+      return;
+    }
+    const otp = emailOtpState[prefix];
+    const now = Date.now();
+    if (now < otp.cooldownUntil) {
+      const secs = Math.ceil((otp.cooldownUntil - now) / 1000);
+      setOtpStatus(prefix, "Code pehle hi bheja gaya hai. Dobara bhejne ke liye " + secs + " second rukain.", true);
+      return;
+    }
+    if (typeof supabaseClient === "undefined" || !supabaseClient || !supabaseClient.auth) {
+      setOtpStatus(prefix, "Email service abhi available nahi. Thodi dair baad dobara try karein.", true);
+      return;
+    }
+    const btn = document.getElementById(prefix + "-otp-send-btn");
+    if (btn) { btn.disabled = true; btn.textContent = "Bhej raha hai..."; }
+    try {
+      const { error } = await supabaseClient.auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: true }
+      });
+      if (error) throw error;
+      otp.sentTo = email;
+      if (otp.verifiedEmail !== email) { otp.verifiedEmail = ""; otp.verifiedAt = ""; }
+      otp.cooldownUntil = Date.now() + 60000;
+      setOtpStatus(prefix, "OTP code " + email + " par bhej diya gaya hai. Code neeche lagayein.", false);
+      const codeInput = document.getElementById(prefix + "-otp-code");
+      if (codeInput) codeInput.focus();
+      // 60 second resend cooldown countdown on the button.
+      const tick = () => {
+        const left = Math.ceil((otp.cooldownUntil - Date.now()) / 1000);
+        const b = document.getElementById(prefix + "-otp-send-btn");
+        if (!b) return;
+        if (left > 0) {
+          b.disabled = true;
+          b.textContent = "Dobara bhejein (" + left + "s)";
+          setTimeout(tick, 1000);
+        } else {
+          b.disabled = false;
+          b.textContent = "Send OTP";
+        }
+      };
+      tick();
+    } catch (err) {
+      if (btn) { btn.disabled = false; btn.textContent = "Send OTP"; }
+      setOtpStatus(prefix, "OTP nahi bheja ja saka: " + (err && err.message ? err.message : "unknown error"), true);
+    }
+  }
+
+  // Verifies the typed OTP code for the given email. Returns the verified
+  // timestamp. Throws with a user-facing message when verification fails.
+  async function verifyEmailOtp(prefix, email) {
+    const otp = emailOtpState[prefix];
+    if (otp.verifiedEmail === email && otp.verifiedAt) return otp.verifiedAt;
+    const codeInput = document.getElementById(prefix + "-otp-code");
+    const token = String(codeInput && codeInput.value || "").trim();
+    if (otp.sentTo !== email) {
+      throw new Error("Pehle Send OTP dabakar " + email + " par code bhejein, phir code lagakar save karein.");
+    }
+    if (!/^\d{6}$/.test(token)) {
+      throw new Error("Email par aaya hua 6 digit ka OTP code lagayein.");
+    }
+    if (typeof supabaseClient === "undefined" || !supabaseClient || !supabaseClient.auth) {
+      throw new Error("Email service abhi available nahi. Thodi dair baad dobara try karein.");
+    }
+    const { error } = await supabaseClient.auth.verifyOtp({ email, token, type: "email" });
+    if (error) {
+      throw new Error("OTP code ghalat ya expire ho gaya hai. Sahi code lagayein ya dobara bhejein.");
+    }
+    // verifyOtp creates an Auth session in this browser; sign out at once so
+    // the admin panel keeps working exactly as before.
+    try { await supabaseClient.auth.signOut(); } catch (e) {}
+    otp.verifiedEmail = email;
+    otp.verifiedAt = new Date().toISOString();
+    setOtpStatus(prefix, "Email verify ho gaya hai ✓", false);
+    return otp.verifiedAt;
+  }
+
+  function emailOtpFieldsHtml(prefix, emailValue, required) {
+    const label = required
+      ? "Restaurant Email * (OTP se verify hoga)"
+      : "Restaurant Email (optional, naya/change ho to OTP lagega)";
+    return `
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 14px;">
+              <div class="form-group">
+                <label class="form-label" for="${prefix}-email">${label}</label>
+                <input class="form-control" type="email" id="${prefix}-email" maxlength="254" ${required ? "required" : ""} placeholder="e.g. owner@restaurant.com" value="${App.escapeHtml(emailValue || "")}">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="${prefix}-otp-send-btn">&nbsp;</label>
+                <button type="button" class="btn btn-secondary" id="${prefix}-otp-send-btn" onclick="SuperAdminView.sendEmailOtp('${prefix}')" style="width: 100%; font-weight: 700;">Send OTP</button>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 14px; margin-bottom: 18px;">
+              <div class="form-group">
+                <label class="form-label" for="${prefix}-otp-code">OTP Code ${required ? "*" : ""}</label>
+                <input class="form-control" type="text" id="${prefix}-otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digit code">
+              </div>
+              <div class="form-group">
+                <label class="form-label">&nbsp;</label>
+                <div id="${prefix}-otp-status" style="display: none; font-size: 12px; padding-top: 10px;"></div>
+              </div>
+            </div>`;
+  }
+
   // Helper to format days remaining
   function getDaysRemainingText(expiryDateStr) {
     if (!expiryDateStr) return "No expiry set";
@@ -502,6 +640,7 @@
   // 1. ADD RESTAURANT MODAL (FULL A TO Z DATA AT ONCE)
   function openAddModal() {
     state.activeModal = "add";
+    resetEmailOtp("add");
     const container = document.getElementById("super-admin-modal-container");
     if (!container) return;
 
@@ -573,6 +712,8 @@
                 <input class="form-control" type="text" id="add-address" required placeholder="e.g. Ring Road, Phase 3, Peshawar">
               </div>
             </div>
+
+            ${emailOtpFieldsHtml("add", "", true)}
 
             <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 18px;">
               <div class="form-group">
@@ -690,9 +831,15 @@
     const monthlyFee = Number(document.getElementById("add-fee").value) || 3500;
     const feeStatus = document.getElementById("add-fee-status").value;
     const startDate = document.getElementById("add-start-date").value;
-    const expiryDate = document.getElementById("add-expiry-date").value; const easypaisaNumber = document.getElementById("add-easypaisa").value.trim().slice(0, 20); const jazzcashNumber = document.getElementById("add-jazzcash").value.trim().slice(0, 20); const paymentAccountTitle = document.getElementById("add-payment-title").value.trim().slice(0, 100); const googleReviewUrl = document.getElementById("add-google-review").value.trim().slice(0, 500);
+    const expiryDate = document.getElementById("add-expiry-date").value;
+    const email = normalizeEmail(document.getElementById("add-email").value); const easypaisaNumber = document.getElementById("add-easypaisa").value.trim().slice(0, 20); const jazzcashNumber = document.getElementById("add-jazzcash").value.trim().slice(0, 20); const paymentAccountTitle = document.getElementById("add-payment-title").value.trim().slice(0, 100); const googleReviewUrl = document.getElementById("add-google-review").value.trim().slice(0, 500);
 
     try {
+      if (!isValidEmail(email)) {
+        throw new Error("Restaurant ki sahi email likhein, OTP usi par jayega.");
+      }
+      // Verify-before-save: restaurant sirf sahi OTP par banta hai.
+      const emailVerifiedAt = await verifyEmailOtp("add", email);
       const adminPasswordHash = adminPassword && typeof Auth.sha256Hex === "function"
         ? await Auth.sha256Hex(adminPassword)
         : "";
@@ -706,6 +853,8 @@
         logo,
         tableCount,
         adminUsername, easypaisaNumber, jazzcashNumber, paymentAccountTitle, googleReviewUrl,
+        email,
+        emailVerifiedAt,
         adminPassword,
         adminPasswordHash,
         confirmPassword,
@@ -744,6 +893,7 @@
 
     state.activeModal = "edit";
     state.selectedRestaurantId = restaurantId;
+    resetEmailOtp("edit");
 
     const container = document.getElementById("super-admin-modal-container");
     if (!container) return;
@@ -809,6 +959,8 @@
                 <input class="form-control" type="text" id="edit-address" required value="${App.escapeHtml(r.address)}">
               </div>
             </div>
+
+            ${emailOtpFieldsHtml("edit", r.email || "", false)}
 
             <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 18px;">
               <div class="form-group">
@@ -917,7 +1069,8 @@
     const monthlyFee = Number(document.getElementById("edit-fee").value) || 3500;
     const feeStatus = document.getElementById("edit-fee-status").value;
     const startDate = document.getElementById("edit-start-date").value;
-    const expiryDate = document.getElementById("edit-expiry-date").value; const easypaisaNumber = document.getElementById("edit-easypaisa").value.trim().slice(0, 20); const jazzcashNumber = document.getElementById("edit-jazzcash").value.trim().slice(0, 20); const paymentAccountTitle = document.getElementById("edit-payment-title").value.trim().slice(0, 100); const googleReviewUrl = document.getElementById("edit-google-review").value.trim().slice(0, 500);
+    const expiryDate = document.getElementById("edit-expiry-date").value;
+    const email = normalizeEmail(document.getElementById("edit-email").value); const easypaisaNumber = document.getElementById("edit-easypaisa").value.trim().slice(0, 20); const jazzcashNumber = document.getElementById("edit-jazzcash").value.trim().slice(0, 20); const paymentAccountTitle = document.getElementById("edit-payment-title").value.trim().slice(0, 100); const googleReviewUrl = document.getElementById("edit-google-review").value.trim().slice(0, 500);
 
     const patch = {
       restaurantName,
@@ -950,6 +1103,22 @@
     }
 
     try {
+      // Email optional hai; OTP sirf jab email naya add ya change ho.
+      const existing = DB.getRestaurantById(id);
+      const existingEmail = normalizeEmail(existing && existing.email);
+      if (!email) {
+        patch.email = "";
+        patch.emailVerifiedAt = null;
+      } else if (email === existingEmail) {
+        patch.email = email;
+        patch.emailVerifiedAt = (existing && existing.emailVerifiedAt) || null;
+      } else {
+        if (!isValidEmail(email)) {
+          throw new Error("Restaurant ki sahi email likhein, OTP usi par jayega.");
+        }
+        patch.email = email;
+        patch.emailVerifiedAt = await verifyEmailOtp("edit", email);
+      }
       DB.updateRestaurant(id, patch);
       App.showToast(`Restaurant "${restaurantName}" updated successfully!`, "success");
       closeModal();
@@ -1480,6 +1649,7 @@
     resetFilters,
     closeModal,
     openAddModal,
+    sendEmailOtp,
     handleAddPlanChange,
     submitAddRestaurant,
     openEditModal,
