@@ -25,8 +25,11 @@
   <meta name="description" content="KhanaScan — Pakistan ke restaurants ke liye Smart QR Digital Menu aur Table Ordering System. Guest QR scan karke order kare, order live kitchen tak. Plans Rs. 2,000/mahina se, har plan par 7 din FREE trial.">
   <link rel="canonical" href="https://khanascan.com/">
 
+  <meta name="application-name" content="KhanaScan">
+
   <!-- Open Graph -->
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KhanaScan">
   <meta property="og:url" content="https://khanascan.com/">
   <meta property="og:title" content="KhanaScan — The Art of Modern Dining">
   <meta property="og:description" content="Smart QR Digital Menu & Table Ordering for restaurants in Pakistan. Plans from Rs. 2,000/month with a 7-day free trial.">
@@ -36,6 +39,30 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="KhanaScan — The Art of Modern Dining">
   <meta name="twitter:description" content="Smart QR Digital Menu & Table Ordering for restaurants in Pakistan. Plans from Rs. 2,000/month with a 7-day free trial.">
+
+  <!-- Site name for Google search results: show "KhanaScan", not the domain -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://khanascan.com/#website",
+        "url": "https://khanascan.com/",
+        "name": "KhanaScan",
+        "alternateName": "khanascan.com",
+        "publisher": { "@id": "https://khanascan.com/#organization" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://khanascan.com/#organization",
+        "name": "KhanaScan",
+        "url": "https://khanascan.com/",
+        "logo": "https://khanascan.com/assets/logo-mark-transparent.png"
+      }
+    ]
+  }
+  </script>
 
   <link rel="icon" type="image/png" href="favicon.png" sizes="64x64">
   <link rel="icon" type="image/png" href="assets/favicon.png" sizes="64x64">
