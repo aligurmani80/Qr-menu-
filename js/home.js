@@ -259,9 +259,10 @@
 /* New mobile style: pricing plan toggle + steps dots */
 (function () {
   var plans = {
-    basic: { kicker: "BASIC — CHHOTE RESTAURANTS KE LIYE", price: "Rs. 2,000", tables: "10 tables tak", mini: [["Standard", "Rs. 3,500", "30 tables"], ["Premium", "Rs. 5,000", "50 tables"]] },
-    standard: { kicker: "STANDARD — SAB SE POPULAR", price: "Rs. 3,500", tables: "30 tables tak", mini: [["Basic", "Rs. 2,000", "10 tables"], ["Premium", "Rs. 5,000", "50 tables"]] },
-    premium: { kicker: "PREMIUM — BARE RESTAURANTS KE LIYE", price: "Rs. 5,000", tables: "50 tables tak", mini: [["Basic", "Rs. 2,000", "10 tables"], ["Standard", "Rs. 3,500", "30 tables"]] }
+    basic: { kicker: "BASIC — CHHOTE RESTAURANTS KE LIYE", price: "Rs. 5,000", tables: "10 tables tak", mini: [["Standard", "Rs. 7,000", "20 tables"], ["Premium", "Rs. 15,000", "45 tables"]] },
+    standard: { kicker: "STANDARD — SAB SE POPULAR", price: "Rs. 7,000", tables: "20 tables tak", mini: [["Basic", "Rs. 5,000", "10 tables"], ["Premium", "Rs. 15,000", "45 tables"]] },
+    pro: { kicker: "PRO — BARE RESTAURANTS KE LIYE", price: "Rs. 10,000", tables: "30 tables tak", mini: [["Standard", "Rs. 7,000", "20 tables"], ["Premium", "Rs. 15,000", "45 tables"]] },
+    premium: { kicker: "PREMIUM — SAB SE BARA PLAN", price: "Rs. 15,000", tables: "45 tables tak", mini: [["Basic", "Rs. 5,000", "10 tables"], ["Standard", "Rs. 7,000", "20 tables"]] }
   };
   var toggle = document.querySelector(".plan-toggle");
   if (toggle) {
