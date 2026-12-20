@@ -9,7 +9,7 @@
 
 "use strict";
 
-const CACHE_NAME = "qr-menu-shell-20261219b";
+const CACHE_NAME = "qr-menu-shell-20261220a";
 
 const CORE_ASSETS = [
   "./",
