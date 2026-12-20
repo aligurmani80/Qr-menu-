@@ -919,8 +919,7 @@
     const phone = String(data.phone || "").trim();
     const whatsapp = String(data.whatsapp || "").trim();
     const city = String(data.city || "").trim();
-    const email = String(data.email || "").trim().toLowerCase().slice(0, 254);
-    const emailVerifiedAt = data.emailVerifiedAt || null; const easypaisaNumber = String(data.easypaisaNumber || "").trim().slice(0, 20); const jazzcashNumber = String(data.jazzcashNumber || "").trim().slice(0, 20); const paymentAccountTitle = String(data.paymentAccountTitle || "").trim().slice(0, 100); const googleReviewUrl = String(data.googleReviewUrl || "").trim().slice(0, 500);
+    const easypaisaNumber = String(data.easypaisaNumber || "").trim().slice(0, 20); const jazzcashNumber = String(data.jazzcashNumber || "").trim().slice(0, 20); const paymentAccountTitle = String(data.paymentAccountTitle || "").trim().slice(0, 100); const googleReviewUrl = String(data.googleReviewUrl || "").trim().slice(0, 500);
     const address = String(data.address || "").trim();
     const adminUsername = String(data.adminUsername || "").trim();
     const adminPassword = String(data.adminPassword || "");
@@ -977,8 +976,6 @@
     const newRest = {
       id,
       restaurantName: name, easypaisaNumber, jazzcashNumber, paymentAccountTitle, googleReviewUrl,
-      email,
-      emailVerifiedAt,
       ownerName: owner,
       phone,
       whatsapp,
@@ -1479,8 +1476,6 @@
       owner_name: r.ownerName || "",
       phone: r.phone || "",
       whatsapp: r.whatsapp || "", easypaisa_number: r.easypaisaNumber || "", jazzcash_number: r.jazzcashNumber || "", payment_account_title: r.paymentAccountTitle || "", google_review_url: r.googleReviewUrl || "",
-      email: r.email || null,
-      email_verified_at: r.emailVerifiedAt || null,
       city: r.city || "",
       address: r.address || "",
       table_count: Number(r.tableCount) || 12,
@@ -1504,8 +1499,6 @@
       ownerName: row.owner_name || "",
       phone: row.phone || "",
       whatsapp: row.whatsapp || "", easypaisaNumber: row.easypaisa_number || "", jazzcashNumber: row.jazzcash_number || "", paymentAccountTitle: row.payment_account_title || "", googleReviewUrl: row.google_review_url || "",
-      email: row.email || "",
-      emailVerifiedAt: row.email_verified_at || null,
       city: row.city || "",
       address: row.address || "",
       tableCount: Number(row.table_count) || 12,
@@ -1527,7 +1520,7 @@
     if (!isSupabaseRestaurantsAvailable()) return getRestaurants();
     try {
       const { data, error } = await supabaseClient
-        .from("restaurants").select("id,restaurant_name,owner_name,phone,whatsapp,easypaisa_number,jazzcash_number,payment_account_title,google_review_url,email,email_verified_at,city,address,table_count,plan,monthly_fee,fee_status,start_date,expiry_date,status,disabled,admin_username,created_at")
+        .from("restaurants").select("id,restaurant_name,owner_name,phone,whatsapp,easypaisa_number,jazzcash_number,payment_account_title,google_review_url,city,address,table_count,plan,monthly_fee,fee_status,start_date,expiry_date,status,disabled,admin_username,created_at")
         .order("created_at", { ascending: false });
 
       if (error) {
