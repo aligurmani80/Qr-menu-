@@ -1527,7 +1527,7 @@
         if (isMissingRestaurantsTableError(error)) {
           try { sessionStorage.setItem(SUPABASE_RESTAURANTS_MISSING_KEY, "1"); } catch {}
         }
-        try { const localList = getRestaurants(); let changed = false; for (const m of localList) { if (typeof fetchRestaurantPaymentSettings === "function") { const s = await fetchRestaurantPaymentSettings(m.id); if (s) { m.easypaisaNumber = s.easypaisaNumber || ""; m.jazzcashNumber = s.jazzcashNumber || ""; m.paymentAccountTitle = s.paymentAccountTitle || ""; m.googleReviewUrl = s.googleReviewUrl || ""; changed = true; } } } if (changed) { saveRestaurants(localList); return localList; } } catch (e) {} return getRestaurants();
+        try { const localList = getRestaurants(); let changed = false; for (const m of localList) { if (typeof fetchRestaurantPaymentSettings === "function") { const s = await fetchRestaurantPaymentSettings(m.id); if (s) { if (String(s.easypaisaNumber || "").trim()) m.easypaisaNumber = s.easypaisaNumber; if (String(s.jazzcashNumber || "").trim()) m.jazzcashNumber = s.jazzcashNumber; if (String(s.paymentAccountTitle || "").trim()) m.paymentAccountTitle = s.paymentAccountTitle; if (String(s.googleReviewUrl || "").trim()) m.googleReviewUrl = s.googleReviewUrl; changed = true; } } } if (changed) { saveRestaurants(localList); return localList; } } catch (e) {} return getRestaurants();
       }
 
       if (Array.isArray(data)) {
@@ -1538,7 +1538,7 @@
           if (localMatch && localMatch.adminPasswordHash && !mapped.adminPasswordHash) { mapped.adminPasswordHash = localMatch.adminPasswordHash; } if (localMatch && localMatch.adminPassword && !mapped.adminPassword) {
             mapped.adminPassword = localMatch.adminPassword;
           }
-          return mapped;
+          if (localMatch) { ["easypaisaNumber", "jazzcashNumber", "paymentAccountTitle", "googleReviewUrl"].forEach((k) => { if (!String(mapped[k] || "").trim() && String(localMatch[k] || "").trim()) mapped[k] = localMatch[k]; }); } return mapped;
         });
         // Keep restaurants that were just added on this device but have not
         // reached the cloud yet, so a sync never wipes a brand-new add.
@@ -1546,7 +1546,7 @@
         localById.forEach((local, id) => {
           if (!mergedIds.has(id)) merged.push(local);
         });
-        saveRestaurants(merged); try { let changed2 = false; for (const m of merged) { if (typeof fetchRestaurantPaymentSettings === "function") { const s = await fetchRestaurantPaymentSettings(m.id); if (s) { m.easypaisaNumber = s.easypaisaNumber || ""; m.jazzcashNumber = s.jazzcashNumber || ""; m.paymentAccountTitle = s.paymentAccountTitle || ""; m.googleReviewUrl = s.googleReviewUrl || ""; changed2 = true; } } } if (changed2) saveRestaurants(merged); } catch (e) {} return merged;
+        saveRestaurants(merged); try { let changed2 = false; for (const m of merged) { if (typeof fetchRestaurantPaymentSettings === "function") { const s = await fetchRestaurantPaymentSettings(m.id); if (s) { if (String(s.easypaisaNumber || "").trim()) m.easypaisaNumber = s.easypaisaNumber; if (String(s.jazzcashNumber || "").trim()) m.jazzcashNumber = s.jazzcashNumber; if (String(s.paymentAccountTitle || "").trim()) m.paymentAccountTitle = s.paymentAccountTitle; if (String(s.googleReviewUrl || "").trim()) m.googleReviewUrl = s.googleReviewUrl; changed2 = true; } } } if (changed2) saveRestaurants(merged); } catch (e) {} return merged;
       }
     } catch {
       // keep localStorage state
