@@ -958,7 +958,7 @@
 
     const plan = data.plan || "Standard";
     let monthlyFee = Number(data.monthlyFee);
-    if (isNaN(monthlyFee) || monthlyFee <= 0) {
+    if (isNaN(monthlyFee) || monthlyFee < 0) {
       if (plan === "Basic") monthlyFee = 5000;
       else if (plan === "Standard") monthlyFee = 7000;
       else if (plan === "Pro") monthlyFee = 10000;

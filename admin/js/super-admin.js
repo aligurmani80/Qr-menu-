@@ -693,7 +693,7 @@
     const adminPassword = document.getElementById("add-admin-password").value;
     const confirmPassword = document.getElementById("add-confirm-password").value;
     const plan = document.getElementById("add-plan").value;
-    const monthlyFee = Number(document.getElementById("add-fee").value) || 7000;
+    const feeRaw = document.getElementById("add-fee").value.trim(); const monthlyFee = feeRaw === "" ? 7000 : Number(feeRaw);
     const feeStatus = document.getElementById("add-fee-status").value;
     const startDate = document.getElementById("add-start-date").value;
     const expiryDate = document.getElementById("add-expiry-date").value;
@@ -848,7 +848,7 @@
 
               <div class="form-group">
                 <label class="form-label" for="edit-fee">Monthly Fee (Rs.)</label>
-                <input class="form-control" type="number" id="edit-fee" value="${r.monthlyFee || 7000}" required>
+                <input class="form-control" type="number" id="edit-fee" value="${r.monthlyFee ?? 7000}" required>
               </div>
 
               <div class="form-group">
@@ -924,7 +924,7 @@
     const adminUsername = document.getElementById("edit-admin-username").value.trim();
     const newPassword = document.getElementById("edit-admin-password").value;
     const plan = document.getElementById("edit-plan").value;
-    const monthlyFee = Number(document.getElementById("edit-fee").value) || 7000;
+    const feeRaw = document.getElementById("edit-fee").value.trim(); const monthlyFee = feeRaw === "" ? 7000 : Number(feeRaw);
     const feeStatus = document.getElementById("edit-fee-status").value;
     const startDate = document.getElementById("edit-start-date").value;
     const expiryDate = document.getElementById("edit-expiry-date").value;
@@ -1231,7 +1231,7 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
               <div class="form-group">
                 <label class="form-label" for="quick-fee">Monthly Fee (Rs.)</label>
-                <input class="form-control" type="number" id="quick-fee" value="${r.monthlyFee || 7000}" required>
+                <input class="form-control" type="number" id="quick-fee" value="${r.monthlyFee ?? 7000}" required>
               </div>
 
               <div class="form-group">
@@ -1277,7 +1277,7 @@
   function submitQuickPlan(event, id) {
     event.preventDefault();
     const plan = document.getElementById("quick-plan-name").value;
-    const monthlyFee = Number(document.getElementById("quick-fee").value) || 7000;
+    const feeRaw = document.getElementById("quick-fee").value.trim(); const monthlyFee = feeRaw === "" ? 7000 : Number(feeRaw);
     const feeStatus = document.getElementById("quick-fee-status").value;
     const startDate = document.getElementById("quick-start-date").value;
     const expiryDate = document.getElementById("quick-expiry-date").value;
