@@ -250,9 +250,10 @@
             <!-- PLAN FILTER -->
             <select class="form-control" style="width: auto; height: 40px; font-size: 13px;" onchange="SuperAdminView.setPlan(this.value)">
               <option value="All" ${state.selectedPlan === 'All' ? 'selected' : ''}>All Plans</option>
-              <option value="Basic" ${state.selectedPlan === 'Basic' ? 'selected' : ''}>Basic (Rs. 2,000)</option>
-              <option value="Standard" ${state.selectedPlan === 'Standard' ? 'selected' : ''}>Standard (Rs. 3,500)</option>
-              <option value="Premium" ${state.selectedPlan === 'Premium' ? 'selected' : ''}>Premium (Rs. 5,000)</option>
+              <option value="Basic" ${state.selectedPlan === 'Basic' ? 'selected' : ''}>Basic (Rs. 5,000)</option>
+              <option value="Standard" ${state.selectedPlan === 'Standard' ? 'selected' : ''}>Standard (Rs. 7,000)</option>
+              <option value="Pro" ${state.selectedPlan === 'Pro' ? 'selected' : ''}>Pro (Rs. 10,000)</option>
+              <option value="Premium" ${state.selectedPlan === 'Premium' ? 'selected' : ''}>Premium (Rs. 15,000)</option>
             </select>
 
             <!-- STATUS FILTER -->
@@ -340,6 +341,8 @@
 
     const planBadge = r.plan === "Premium"
       ? "background: rgba(139, 92, 246, 0.15); color: #C4B5FD; border: 1px solid rgba(139, 92, 246, 0.3);"
+      : r.plan === "Pro"
+      ? "background: rgba(20, 184, 166, 0.15); color: #5EEAD4; border: 1px solid rgba(20, 184, 166, 0.3);"
       : r.plan === "Standard"
       ? "background: rgba(255, 90, 0, 0.15); color: #FFA166; border: 1px solid rgba(255, 90, 0, 0.3);"
       : "background: rgba(59, 130, 246, 0.15); color: #93C5FD; border: 1px solid rgba(59, 130, 246, 0.3);";
@@ -618,15 +621,16 @@
               <div class="form-group">
                 <label class="form-label" for="add-plan">Plan *</label>
                 <select class="form-control" id="add-plan" onchange="SuperAdminView.handleAddPlanChange(this.value)">
-                  <option value="Basic">Basic (Rs. 2,000/mo)</option>
-                  <option value="Standard" selected>Standard (Rs. 3,500/mo)</option>
-                  <option value="Premium">Premium (Rs. 5,000/mo)</option>
+                  <option value="Basic">Basic (Rs. 5,000/mo)</option>
+                  <option value="Standard" selected>Standard (Rs. 7,000/mo)</option>
+                  <option value="Pro">Pro (Rs. 10,000/mo)</option>
+                  <option value="Premium">Premium (Rs. 15,000/mo)</option>
                 </select>
               </div>
 
               <div class="form-group">
                 <label class="form-label" for="add-fee">Monthly Fee (Rs.) *</label>
-                <input class="form-control" type="number" id="add-fee" value="3500" required>
+                <input class="form-control" type="number" id="add-fee" value="7000" required>
               </div>
 
               <div class="form-group">
@@ -666,9 +670,10 @@
   function handleAddPlanChange(plan) {
     const feeInput = document.getElementById("add-fee");
     if (!feeInput) return;
-    if (plan === "Basic") feeInput.value = 2000;
-    else if (plan === "Standard") feeInput.value = 3500;
-    else if (plan === "Premium") feeInput.value = 5000;
+    if (plan === "Basic") feeInput.value = 5000;
+    else if (plan === "Standard") feeInput.value = 7000;
+    else if (plan === "Pro") feeInput.value = 10000;
+    else if (plan === "Premium") feeInput.value = 15000;
   }
 
   async function submitAddRestaurant(event) {
@@ -688,7 +693,7 @@
     const adminPassword = document.getElementById("add-admin-password").value;
     const confirmPassword = document.getElementById("add-confirm-password").value;
     const plan = document.getElementById("add-plan").value;
-    const monthlyFee = Number(document.getElementById("add-fee").value) || 3500;
+    const monthlyFee = Number(document.getElementById("add-fee").value) || 7000;
     const feeStatus = document.getElementById("add-fee-status").value;
     const startDate = document.getElementById("add-start-date").value;
     const expiryDate = document.getElementById("add-expiry-date").value;
@@ -834,15 +839,16 @@
               <div class="form-group">
                 <label class="form-label" for="edit-plan">Plan</label>
                 <select class="form-control" id="edit-plan" onchange="SuperAdminView.handleEditPlanChange(this.value)">
-                  <option value="Basic" ${r.plan === 'Basic' ? 'selected' : ''}>Basic (Rs. 2,000/mo)</option>
-                  <option value="Standard" ${r.plan === 'Standard' ? 'selected' : ''}>Standard (Rs. 3,500/mo)</option>
-                  <option value="Premium" ${r.plan === 'Premium' ? 'selected' : ''}>Premium (Rs. 5,000/mo)</option>
+                  <option value="Basic" ${r.plan === 'Basic' ? 'selected' : ''}>Basic (Rs. 5,000/mo)</option>
+                  <option value="Standard" ${r.plan === 'Standard' ? 'selected' : ''}>Standard (Rs. 7,000/mo)</option>
+                  <option value="Pro" ${r.plan === 'Pro' ? 'selected' : ''}>Pro (Rs. 10,000/mo)</option>
+                  <option value="Premium" ${r.plan === 'Premium' ? 'selected' : ''}>Premium (Rs. 15,000/mo)</option>
                 </select>
               </div>
 
               <div class="form-group">
                 <label class="form-label" for="edit-fee">Monthly Fee (Rs.)</label>
-                <input class="form-control" type="number" id="edit-fee" value="${r.monthlyFee || 3500}" required>
+                <input class="form-control" type="number" id="edit-fee" value="${r.monthlyFee || 7000}" required>
               </div>
 
               <div class="form-group">
@@ -896,9 +902,10 @@
     `; const setLocalF = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; }; setLocalF("edit-easypaisa", r.easypaisaNumber); setLocalF("edit-jazzcash", r.jazzcashNumber); setLocalF("edit-payment-title", r.paymentAccountTitle); setLocalF("edit-google-review", r.googleReviewUrl); if (typeof fetchRestaurantPaymentSettings === "function") { fetchRestaurantPaymentSettings(restaurantId).then((s) => { if (!s) return; const setF = (id, v) => { const el = document.getElementById(id); if (el && String(v || "").trim()) el.value = v; }; setF("edit-easypaisa", s.easypaisaNumber); setF("edit-jazzcash", s.jazzcashNumber); setF("edit-payment-title", s.paymentAccountTitle); setF("edit-google-review", s.googleReviewUrl); }).catch(() => {}); } } function handleEditPlanChange(plan) {
     const feeInput = document.getElementById("edit-fee");
     if (!feeInput) return;
-    if (plan === "Basic") feeInput.value = 2000;
-    else if (plan === "Standard") feeInput.value = 3500;
-    else if (plan === "Premium") feeInput.value = 5000;
+    if (plan === "Basic") feeInput.value = 5000;
+    else if (plan === "Standard") feeInput.value = 7000;
+    else if (plan === "Pro") feeInput.value = 10000;
+    else if (plan === "Premium") feeInput.value = 15000;
   }
 
   async function submitEditRestaurant(event, id) {
@@ -917,7 +924,7 @@
     const adminUsername = document.getElementById("edit-admin-username").value.trim();
     const newPassword = document.getElementById("edit-admin-password").value;
     const plan = document.getElementById("edit-plan").value;
-    const monthlyFee = Number(document.getElementById("edit-fee").value) || 3500;
+    const monthlyFee = Number(document.getElementById("edit-fee").value) || 7000;
     const feeStatus = document.getElementById("edit-fee-status").value;
     const startDate = document.getElementById("edit-start-date").value;
     const expiryDate = document.getElementById("edit-expiry-date").value;
@@ -1214,16 +1221,17 @@
             <div class="form-group" style="margin-bottom: 14px;">
               <label class="form-label" for="quick-plan-name">Subscription Plan</label>
               <select class="form-control" id="quick-plan-name" onchange="SuperAdminView.handleQuickPlanChange(this.value)">
-                <option value="Basic" ${r.plan === 'Basic' ? 'selected' : ''}>Basic (Rs. 2,000/mo)</option>
-                <option value="Standard" ${r.plan === 'Standard' ? 'selected' : ''}>Standard (Rs. 3,500/mo)</option>
-                <option value="Premium" ${r.plan === 'Premium' ? 'selected' : ''}>Premium (Rs. 5,000/mo)</option>
+                <option value="Basic" ${r.plan === 'Basic' ? 'selected' : ''}>Basic (Rs. 5,000/mo)</option>
+                <option value="Standard" ${r.plan === 'Standard' ? 'selected' : ''}>Standard (Rs. 7,000/mo)</option>
+                <option value="Pro" ${r.plan === 'Pro' ? 'selected' : ''}>Pro (Rs. 10,000/mo)</option>
+                <option value="Premium" ${r.plan === 'Premium' ? 'selected' : ''}>Premium (Rs. 15,000/mo)</option>
               </select>
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
               <div class="form-group">
                 <label class="form-label" for="quick-fee">Monthly Fee (Rs.)</label>
-                <input class="form-control" type="number" id="quick-fee" value="${r.monthlyFee || 3500}" required>
+                <input class="form-control" type="number" id="quick-fee" value="${r.monthlyFee || 7000}" required>
               </div>
 
               <div class="form-group">
@@ -1260,15 +1268,16 @@
   function handleQuickPlanChange(plan) {
     const feeInput = document.getElementById("quick-fee");
     if (!feeInput) return;
-    if (plan === "Basic") feeInput.value = 2000;
-    else if (plan === "Standard") feeInput.value = 3500;
-    else if (plan === "Premium") feeInput.value = 5000;
+    if (plan === "Basic") feeInput.value = 5000;
+    else if (plan === "Standard") feeInput.value = 7000;
+    else if (plan === "Pro") feeInput.value = 10000;
+    else if (plan === "Premium") feeInput.value = 15000;
   }
 
   function submitQuickPlan(event, id) {
     event.preventDefault();
     const plan = document.getElementById("quick-plan-name").value;
-    const monthlyFee = Number(document.getElementById("quick-fee").value) || 3500;
+    const monthlyFee = Number(document.getElementById("quick-fee").value) || 7000;
     const feeStatus = document.getElementById("quick-fee-status").value;
     const startDate = document.getElementById("quick-start-date").value;
     const expiryDate = document.getElementById("quick-expiry-date").value;

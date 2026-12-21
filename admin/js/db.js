@@ -959,10 +959,11 @@
     const plan = data.plan || "Standard";
     let monthlyFee = Number(data.monthlyFee);
     if (isNaN(monthlyFee) || monthlyFee <= 0) {
-      if (plan === "Basic") monthlyFee = 2000;
-      else if (plan === "Standard") monthlyFee = 3500;
-      else if (plan === "Premium") monthlyFee = 5000;
-      else monthlyFee = 3500;
+      if (plan === "Basic") monthlyFee = 5000;
+      else if (plan === "Standard") monthlyFee = 7000;
+      else if (plan === "Pro") monthlyFee = 10000;
+      else if (plan === "Premium") monthlyFee = 15000;
+      else monthlyFee = 7000;
     }
 
     const startDate = data.startDate || new Date().toISOString().slice(0, 10);

@@ -30,7 +30,7 @@ const RESTAURANT_CONFIG = {
     expiryDate: "2027-12-01",
     feeStatus: "Paid",
   },
-  planPrices: { Basic: 2000, Standard: 3500, Premium: 5000 },
+  planPrices: { Basic: 5000, Standard: 7000, Pro: 10000, Premium: 15000 },
   paymentMethods: ["JazzCash", "Easypaisa", "Bank Transfer", "Cash"],
   storage: {
     prefix: "qrMenu.v2",

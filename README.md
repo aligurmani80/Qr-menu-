@@ -74,7 +74,7 @@ No other file needs to change for a new restaurant.
 - Super Admin only:
   - Change restaurant name, owner, phone, WhatsApp, city, address, table count and logo without editing code.
   - Create or change the restaurant admin username and password (minimum 8 characters). The restaurant admin cannot change its own password.
-  - Change plan (Basic Rs. 2,000 / Standard Rs. 3,500 / Premium Rs. 5,000), start date, expiry date and fee status Paid/Unpaid.
+  - Change plan (Basic Rs. 5,000 / Standard Rs. 7,000 / Pro Rs. 10,000 / Premium Rs. 15,000), start date, expiry date and fee status Paid/Unpaid.
   - Disable or enable the whole copy. A disabled copy and an expired+Unpaid plan both show **"Plan expired. Contact support."** on the customer menu and restaurant admin login.
   - Clear test orders or reset demo data, after a confirmation dialog.
 - Super Admin stays available even when the plan is expired or the copy is disabled, so support can restore it.
@@ -89,7 +89,7 @@ Defaults live in `config.js`, and the Super Admin can change them at runtime in 
 
 ```js
 plan: {
-  name: "Standard",          // Basic Rs. 2,000 | Standard Rs. 3,500 | Premium Rs. 5,000
+  name: "Standard",          // Basic Rs. 5,000 | Standard Rs. 7,000 | Pro Rs. 10,000 | Premium Rs. 15,000
   startDate: "2026-11-01",
   expiryDate: "2026-12-01",
   feeStatus: "Unpaid",       // "Paid" or "Unpaid"
@@ -99,7 +99,7 @@ plan: {
 - If **today is after `expiryDate` AND `feeStatus` is `"Unpaid"`**, the customer menu and the admin login are disabled with: **"Plan expired. Contact support."**
 - To renew: mark the fee `"Paid"` and/or move `expiryDate` forward (and update `startDate`) in Super Admin control or `config.js`. Reload the page to re-enable the menu and admin.
 - Setting `feeStatus` to `"Paid"` keeps the copy active even after the date until you change it back to `"Unpaid"` for the next cycle.
-- `planPrices` in `config.js` is the reference for each plan: Basic Rs. 2,000, Standard Rs. 3,500, Premium Rs. 5,000.
+- `planPrices` in `config.js` is the reference for each plan: Basic Rs. 5,000, Standard Rs. 7,000, Pro Rs. 10,000, Premium Rs. 15,000.
 - Disabling the copy blocks the menu and restaurant admin login with the same message, even if the plan has not expired. Super Admin can re-enable it.
 
 ## Tables and QR codes

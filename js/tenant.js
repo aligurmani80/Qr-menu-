@@ -33,7 +33,7 @@
   const copyStrings = typeof COPY !== "undefined" && COPY && typeof COPY === "object" ? COPY : null;
 
   const RESTAURANT_ID = "restaurant";
-  const PLAN_NAMES = ["Basic", "Standard", "Premium"];
+  const PLAN_NAMES = ["Basic", "Standard", "Pro", "Premium"];
   const CONTROL_KEY = storageConfig.controlKey || "qrMenu.v2.control";
   const SUPER_SESSION_KEY = superAdminConfig.sessionKey || "qrMenu.v2.superAdminSession";
   const RESTAURANTS_KEY = storageConfig.restaurantsKey || "qrMenu.v2.restaurants";
@@ -782,7 +782,7 @@
       issues.push("Set a valid plan.expiryDate (YYYY-MM-DD) in config.js.");
     }
     if (!PLAN_NAMES.includes(String(planConfig.name || "").trim())) {
-      issues.push("plan.name must be Basic, Standard or Premium.");
+      issues.push("plan.name must be Basic, Standard, Pro or Premium.");
     }
 
     return issues;
